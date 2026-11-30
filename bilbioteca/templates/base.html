@@ -1,287 +1,523 @@
+{% load django_bootstrap5 %}
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-bs-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     {% block titulo %}
-        <title>Plantilla Base</title>
+        <title>Biblioteca Digital</title>
     {% endblock %}
 
+    {% bootstrap_css %}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@500;600;700&display=swap" rel="stylesheet">
+
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        :root {
+            --bg-base: #000000;
+            --bg-obsidian: #0A0C0B;
+            --bg-surface-1: #111413;
+            --bg-surface-2: #181C1A;
+            --bg-card: #141716;
+            --bg-icon-box: #1E2321;
+            --border-subtle: #262B28;
+            --border-input: #2E3431;
+            --border-secondary-btn: #343A37;
+            --border-row: #222624;
+            --row-hover: #161A18;
+            --text-main: #F2EFE9;
+            --text-secondary: #9CA39E;
+            --text-muted-soft: #7A827D;
+            --accent-amber: #D9822B;
+            --accent-amber-hover: #E5943C;
+            --accent-amber-light: #E5A96D;
+            --accent-gold: #F3B778;
+            --text-on-amber: #0F1110;
         }
 
         body {
-            font-family: Arial, Helvetica, sans-serif;
-            background-color: #f5f7fb;
-            color: #1f2937;
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        main {
+            flex: 1;
+        }
+
+        .font-serif {
+            font-family: 'Lora', Georgia, 'Times New Roman', serif;
+        }
+
+        .text-secondary-editorial {
+            color: var(--text-secondary) !important;
         }
 
         /* NAVBAR */
-
-        nav {
-            height: 70px;
-            background-color: #ffffff;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 8%;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+        .editorial-navbar {
+            background-color: var(--bg-surface-1);
+            border-bottom: 1px solid var(--border-subtle);
+            padding-top: 0.7rem;
+            padding-bottom: 0.7rem;
         }
 
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 22px;
-            font-weight: bold;
-            color: #2563eb;
+        .editorial-navbar .navbar-brand {
+            color: var(--text-main);
+            font-weight: 700;
+            letter-spacing: -0.01em;
         }
 
-        .logo-icon {
-            width: 38px;
-            height: 38px;
-            background-color: #2563eb;
-            color: white;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 20px;
+        .editorial-navbar .navbar-brand:hover {
+            color: var(--text-main);
         }
 
-        .menu {
-            display: flex;
-            gap: 30px;
-            align-items: center;
+        .editorial-navbar .brand-icon {
+            color: var(--accent-amber);
         }
 
-        .menu a {
-            text-decoration: none;
-            color: #4b5563;
-            font-size: 15px;
-            transition: 0.3s;
+        .editorial-navbar .nav-link {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 500;
+            white-space: nowrap;
+            padding: 0.45rem 0.7rem;
+            border-radius: 0.45rem;
+            transition: color 0.18s ease, background-color 0.18s ease;
         }
 
-        .menu a:hover {
-            color: #2563eb;
+        .editorial-navbar .nav-link:hover,
+        .editorial-navbar .nav-link:focus,
+        .editorial-navbar .nav-link.active {
+            color: var(--text-main);
+            background-color: rgba(255, 255, 255, 0.04);
         }
 
-        .btn-login {
-            background-color: #2563eb;
-            color: white !important;
-            padding: 10px 18px;
-            border-radius: 8px;
+        .user-menu-dropdown {
+            min-width: 230px;
+            background-color: var(--bg-surface-1);
+            border: 1px solid var(--border-subtle);
+            box-shadow: none !important;
         }
 
-        .btn-login:hover {
-            background-color: #1d4ed8;
+        .user-menu-dropdown .dropdown-item {
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+            padding: 0.5rem 0.85rem;
+            border-radius: 0.4rem;
+        }
+
+        .user-menu-dropdown .dropdown-item:hover {
+            background-color: var(--bg-icon-box);
+            color: var(--text-main);
+        }
+
+        .user-menu-dropdown .dropdown-item-danger {
+            color: #F87171;
+        }
+
+        .user-menu-dropdown .dropdown-item-danger:hover {
+            background-color: rgba(220, 38, 38, 0.16);
+            color: #FCA5A5;
+        }
+
+        /* DROPDOWN */
+        .dropdown-menu-mega {
+            min-width: 540px;
+            background-color: var(--bg-surface-1);
+            border: 1px solid var(--border-subtle);
+            box-shadow: none !important;
+        }
+
+        .dropdown-menu-mega .dropdown-header {
+            color: var(--accent-amber-light);
+            font-size: 0.72rem;
+            letter-spacing: 0.08em;
+        }
+
+        .dropdown-menu-mega .dropdown-item {
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+            padding: 0.42rem 0.65rem;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .dropdown-menu-mega .dropdown-item:hover {
+            background-color: var(--bg-icon-box);
+            color: var(--text-main);
+        }
+
+        @media (max-width: 991.98px) {
+            .dropdown-menu-mega {
+                min-width: auto;
+            }
+        }
+
+        /* BOTONES */
+        .btn-primary,
+        .btn-amber {
+            background-color: var(--accent-amber);
+            border-color: var(--accent-amber);
+            color: var(--text-on-amber);
+            font-weight: 600;
+        }
+
+        .btn-primary:hover,
+        .btn-primary:focus,
+        .btn-amber:hover,
+        .btn-amber:focus {
+            background-color: var(--accent-amber-hover);
+            border-color: var(--accent-amber-hover);
+            color: var(--text-on-amber);
+        }
+
+        .btn-admin-role {
+            background-color: rgba(217, 130, 43, 0.14);
+            border: 1px solid var(--accent-amber);
+            color: var(--accent-gold);
+            font-weight: 600;
+        }
+
+        .btn-admin-role:hover {
+            background-color: rgba(217, 130, 43, 0.24);
+            border-color: var(--accent-amber-hover);
+            color: var(--text-main);
+        }
+
+        .btn-tech-secondary,
+        .btn-outline-secondary {
+            background-color: transparent;
+            border: 1px solid var(--border-secondary-btn);
+            color: #D1D5D2;
+            font-weight: 500;
+        }
+
+        .btn-tech-secondary:hover,
+        .btn-outline-secondary:hover {
+            background-color: var(--bg-surface-2);
+            border-color: var(--text-main);
+            color: var(--text-main);
+        }
+
+        .btn-action-view {
+            background-color: transparent;
+            border: 1px solid var(--border-secondary-btn);
+            color: var(--text-main);
+        }
+
+        .btn-action-view:hover {
+            background-color: var(--bg-icon-box);
+            border-color: var(--text-main);
+            color: var(--text-main);
+        }
+
+        .btn-action-edit {
+            background-color: rgba(217, 130, 43, 0.12);
+            border: 1px solid rgba(217, 130, 43, 0.45);
+            color: var(--accent-gold);
+        }
+
+        .btn-action-edit:hover {
+            background-color: rgba(217, 130, 43, 0.24);
+            border-color: var(--accent-amber);
+            color: var(--text-main);
+        }
+
+        .btn-action-delete {
+            background-color: rgba(220, 38, 38, 0.14);
+            border: 1px solid rgba(248, 113, 113, 0.4);
+            color: #F87171;
+        }
+
+        .btn-action-delete:hover {
+            background-color: rgba(220, 38, 38, 0.28);
+            border-color: #F87171;
+            color: #FEE2E2;
+        }
+
+        .btn-danger {
+            background-color: rgba(220, 38, 38, 0.2);
+            border: 1px solid #F87171;
+            color: #FCA5A5;
+            font-weight: 600;
+        }
+
+        .btn-danger:hover {
+            background-color: #DC2626;
+            border-color: #DC2626;
+            color: var(--text-main);
         }
 
         /* HERO */
-
-        .hero {
-            min-height: 470px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 60px 8%;
-            background: linear-gradient(
-                135deg,
-                #eff6ff 0%,
-                #ffffff 100%
-            );
+        .hero-section {
+            background-color: var(--bg-obsidian);
+            background-image: radial-gradient(circle at 88% 12%, rgba(217, 130, 43, 0.065) 0%, transparent 46%);
+            border-bottom: 1px solid var(--border-subtle);
         }
 
-        .hero-content {
-            max-width: 600px;
+        .hero-pill {
+            background-color: var(--bg-surface-2);
+            border: 1px solid var(--border-input);
+            color: var(--accent-amber-light);
+            font-size: 0.82rem;
+            font-weight: 500;
         }
 
-        .hero-content h1 {
-            font-size: 48px;
-            line-height: 1.15;
-            margin-bottom: 20px;
-            color: #111827;
+        .hero-search-group {
+            background-color: var(--bg-surface-2);
+            border: 1px solid var(--border-input);
+            border-radius: 0.65rem;
+            padding: 0.35rem;
+            transition: border-color 0.2s ease;
         }
 
-        .hero-content h1 span {
-            color: #2563eb;
+        .hero-search-group:focus-within {
+            border-color: var(--accent-amber);
         }
 
-        .hero-content p {
-            font-size: 18px;
-            line-height: 1.7;
-            color: #6b7280;
-            margin-bottom: 30px;
+        .hero-search-group .form-control {
+            background-color: transparent !important;
+            border: none !important;
+            color: var(--text-main) !important;
+            box-shadow: none !important;
         }
 
-        /* SEARCH */
-
-        .search-box {
-            display: flex;
-            background-color: white;
-            border-radius: 12px;
-            padding: 7px;
-            max-width: 570px;
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.10);
+        .hero-search-group .form-control::placeholder {
+            color: var(--text-muted-soft);
         }
 
-        .search-box input {
-            flex: 1;
-            border: none;
-            outline: none;
-            padding: 15px;
-            font-size: 15px;
+        /* TARJETAS DE MÓDULOS */
+        .module-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 0.85rem;
+            transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
         }
 
-        .search-box button {
-            border: none;
-            background-color: #2563eb;
-            color: white;
-            padding: 0 25px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 15px;
+        .module-card:hover {
+            border-color: var(--accent-amber);
+            background-color: #171B19;
+            transform: translateY(-2px);
         }
 
-        .search-box button:hover {
-            background-color: #1d4ed8;
-        }
-
-        /* HERO IMAGE / ILLUSTRATION */
-
-        .hero-illustration {
-            width: 350px;
-            height: 300px;
-            background-color: #dbeafe;
-            border-radius: 40px;
+        .module-icon-box {
+            width: 50px;
+            height: 50px;
+            border-radius: 0.65rem;
+            background-color: var(--bg-icon-box);
+            border: 1px solid var(--border-subtle);
+            color: var(--accent-amber);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 130px;
-            transform: rotate(2deg);
+            font-size: 1.35rem;
         }
 
-        /* QUICK ACCESS */
-
-        .quick-access {
-            padding: 55px 8%;
+        .module-card:hover .module-icon-box {
+            border-color: rgba(217, 130, 43, 0.45);
+            color: var(--accent-gold);
         }
 
-        .section-title {
-            text-align: center;
-            margin-bottom: 35px;
+        .module-count-pill {
+            background-color: var(--bg-surface-2);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            font-size: 0.78rem;
+            font-weight: 500;
         }
 
-        .section-title h2 {
-            font-size: 30px;
-            margin-bottom: 10px;
+        /* SUPERFICIES INTERNAS (CRUD) */
+        .editorial-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 0.85rem;
         }
 
-        .section-title p {
-            color: #6b7280;
+        .editorial-card-header {
+            background-color: var(--bg-surface-1);
+            border-bottom: 1px solid var(--border-subtle);
         }
 
-        .cards {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 25px;
+        .editorial-card-footer {
+            background-color: var(--bg-surface-1);
+            border-top: 1px solid var(--border-subtle);
         }
 
-        .card {
-            background-color: white;
-            padding: 30px;
-            border-radius: 14px;
-            text-align: center;
-            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.06);
-            transition: 0.3s;
+        /* TABLAS EDITORIALES */
+        .editorial-table {
+            --bs-table-bg: transparent;
+            --bs-table-color: var(--text-main);
+            --bs-table-border-color: var(--border-row);
+            --bs-table-hover-bg: var(--row-hover);
+            --bs-table-hover-color: var(--text-main);
+            margin-bottom: 0;
         }
 
-        .card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.10);
+        .editorial-table thead th {
+            background-color: var(--bg-surface-1);
+            color: var(--text-secondary);
+            font-size: 0.76rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            font-weight: 600;
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 0.85rem 1rem;
         }
 
-        .card-icon {
-            width: 60px;
-            height: 60px;
-            margin: 0 auto 18px;
-            background-color: #eff6ff;
-            border-radius: 15px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 28px;
+        .editorial-table tbody td {
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid var(--border-row);
+            color: var(--text-main);
         }
 
-        .card h3 {
-            margin-bottom: 10px;
+        .editorial-table tbody tr:last-child td {
+            border-bottom: none;
         }
 
-        .card p {
-            color: #6b7280;
-            line-height: 1.5;
-            font-size: 14px;
+        /* FORMULARIOS */
+        .form-label {
+            color: var(--text-main);
+            font-size: 0.9rem;
+        }
+
+        .form-control,
+        .form-select {
+            background-color: var(--bg-surface-2);
+            border: 1px solid var(--border-input);
+            color: var(--text-main);
+        }
+
+        .form-control::placeholder {
+            color: var(--text-muted-soft);
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            background-color: var(--bg-surface-2);
+            border-color: var(--accent-amber);
+            color: var(--text-main);
+            box-shadow: 0 0 0 0.2rem rgba(217, 130, 43, 0.18);
+        }
+
+        .input-group-text {
+            background-color: var(--bg-surface-1);
+            border-color: var(--border-input);
+            color: var(--text-secondary);
+        }
+
+        .form-check-input {
+            background-color: var(--bg-surface-2);
+            border-color: var(--border-secondary-btn);
+        }
+
+        .form-check-input:checked {
+            background-color: var(--accent-amber);
+            border-color: var(--accent-amber);
+        }
+
+        .form-check-input:focus {
+            border-color: var(--accent-amber);
+            box-shadow: 0 0 0 0.2rem rgba(217, 130, 43, 0.18);
+        }
+
+        /* BADGES DE ESTADO */
+        .badge-disponible {
+            background-color: rgba(46, 139, 87, 0.16);
+            border: 1px solid rgba(52, 211, 153, 0.4);
+            color: #34D399;
+            font-weight: 600;
+        }
+
+        .badge-prestamo {
+            background-color: rgba(217, 130, 43, 0.16);
+            border: 1px solid rgba(251, 191, 36, 0.4);
+            color: #FBBF24;
+            font-weight: 600;
+        }
+
+        .badge-baja {
+            background-color: rgba(220, 38, 38, 0.16);
+            border: 1px solid rgba(248, 113, 113, 0.4);
+            color: #F87171;
+            font-weight: 600;
+        }
+
+        /* DETALLE */
+        .detail-box {
+            background-color: var(--bg-surface-2);
+            border: 1px solid var(--border-subtle);
+            border-radius: 0.65rem;
+        }
+
+        /* BREADCRUMBS */
+        .breadcrumb {
+            --bs-breadcrumb-divider-color: var(--text-muted-soft);
+            font-size: 0.85rem;
+        }
+
+        .breadcrumb a {
+            color: var(--accent-amber-light);
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover {
+            color: var(--accent-gold);
+            text-decoration: underline;
+        }
+
+        .breadcrumb-item.active {
+            color: var(--text-secondary);
+        }
+
+        /* PAGINACIÓN */
+        .pagination .page-link {
+            background-color: var(--bg-surface-2);
+            border-color: var(--border-subtle);
+            color: var(--text-secondary);
+        }
+
+        .pagination .page-link:hover {
+            background-color: var(--bg-icon-box);
+            border-color: var(--accent-amber);
+            color: var(--text-main);
+        }
+
+        .pagination .page-item.active .page-link {
+            background-color: var(--accent-amber);
+            border-color: var(--accent-amber);
+            color: var(--text-on-amber);
+            font-weight: 600;
+        }
+
+        /* ALERTAS */
+        .alert-success {
+            background-color: rgba(46, 139, 87, 0.16);
+            border: 1px solid rgba(52, 211, 153, 0.4);
+            color: #34D399;
+        }
+
+        .alert-warning {
+            background-color: rgba(217, 130, 43, 0.16);
+            border: 1px solid rgba(251, 191, 36, 0.4);
+            color: #FBBF24;
+        }
+
+        .alert-danger {
+            background-color: rgba(220, 38, 38, 0.16);
+            border: 1px solid rgba(248, 113, 113, 0.4);
+            color: #F87171;
         }
 
         /* FOOTER */
-
-        footer {
-            margin-top: 30px;
-            background-color: #111827;
-            color: white;
-            padding: 25px 8%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        footer p {
-            color: #9ca3af;
-            font-size: 14px;
-        }
-
-        /* RESPONSIVE */
-
-        @media (max-width: 800px) {
-
-            .menu {
-                display: none;
-            }
-
-            .hero {
-                flex-direction: column;
-                text-align: center;
-                gap: 40px;
-            }
-
-            .hero-content h1 {
-                font-size: 38px;
-            }
-
-            .search-box {
-                margin: auto;
-            }
-
-            .hero-illustration {
-                width: 280px;
-                height: 230px;
-                font-size: 90px;
-            }
-
-            .cards {
-                grid-template-columns: 1fr;
-            }
-
-            footer {
-                flex-direction: column;
-                gap: 10px;
-                text-align: center;
-            }
+        .editorial-footer {
+            background-color: var(--bg-surface-1);
+            border-top: 1px solid var(--border-subtle);
+            color: var(--text-main);
         }
     </style>
 </head>
@@ -289,43 +525,164 @@
 <body>
 
     <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg editorial-navbar sticky-top">
+        <div class="container-xl">
+            <a class="navbar-brand d-flex align-items-center gap-2 text-nowrap me-4" href="{% url 'inicio' %}">
+                <i class="bi bi-book-half fs-4 brand-icon"></i>
+                Biblioteca Digital
+            </a>
 
-    <nav>
+            <button class="navbar-toggler border-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Menú">
+                <span class="navbar-toggler-icon"></span>
+            </button>
 
-        <div class="logo">
-            <div class="logo-icon">📚</div>
-            Biblioteca
+            <div class="collapse navbar-collapse" id="mainNavbar">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-1">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'inicio' %}"><i class="bi bi-house-door me-1"></i>Inicio</a>
+                    </li>
+
+                    {% if user.is_authenticated %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'libro_list' %}"><i class="bi bi-book me-1"></i>Libros</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'autor_list' %}"><i class="bi bi-pen me-1"></i>Autores</a>
+                        </li>
+
+                        {% if can_manage %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'usuario_list' %}"><i class="bi bi-people me-1"></i>Usuarios</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'prestamo_list' %}"><i class="bi bi-arrow-left-right me-1"></i>Préstamos</a>
+                            </li>
+
+                            <!-- DROPDOWN CATÁLOGOS -->
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-grid-3x3-gap me-1"></i>Catálogos
+                                </a>
+                                <div class="dropdown-menu dropdown-menu-mega p-3 rounded-3">
+                                    <div class="row g-3">
+                                        <div class="col-md-4">
+                                            <h6 class="dropdown-header text-uppercase fw-bold px-2">Biblioteca</h6>
+                                            <a class="dropdown-item rounded" href="{% url 'libro_list' %}">Libros</a>
+                                            <a class="dropdown-item rounded" href="{% url 'autor_list' %}">Autores</a>
+                                            <a class="dropdown-item rounded" href="{% url 'biblioteca_list' %}">Bibliotecas</a>
+                                            <a class="dropdown-item rounded" href="{% url 'usuario_list' %}">Usuarios</a>
+                                            <a class="dropdown-item rounded" href="{% url 'prestamo_list' %}">Préstamos</a>
+                                            <a class="dropdown-item rounded" href="{% url 'inventario_list' %}">Inventario</a>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <h6 class="dropdown-header text-uppercase fw-bold px-2">Editorial</h6>
+                                            <a class="dropdown-item rounded" href="{% url 'genero_list' %}">Géneros</a>
+                                            <a class="dropdown-item rounded" href="{% url 'subgenero_list' %}">Subgéneros</a>
+                                            <a class="dropdown-item rounded" href="{% url 'editorial_list' %}">Editoriales</a>
+                                            <a class="dropdown-item rounded" href="{% url 'idioma_list' %}">Idiomas</a>
+                                            <a class="dropdown-item rounded" href="{% url 'edicion_list' %}">Ediciones</a>
+                                            <a class="dropdown-item rounded" href="{% url 'estado_list' %}">Estados</a>
+                                            <a class="dropdown-item rounded" href="{% url 'ubicacion_list' %}">Ubicaciones</a>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <h6 class="dropdown-header text-uppercase fw-bold px-2">Geografía</h6>
+                                            <a class="dropdown-item rounded" href="{% url 'pais_list' %}">Países</a>
+                                            <a class="dropdown-item rounded" href="{% url 'region_list' %}">Regiones</a>
+                                            <a class="dropdown-item rounded" href="{% url 'provincia_list' %}">Provincias</a>
+                                            <a class="dropdown-item rounded" href="{% url 'comuna_list' %}">Comunas</a>
+                                            <a class="dropdown-item rounded" href="{% url 'direccion_list' %}">Direcciones</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </li>
+                        {% else %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'genero_list' %}"><i class="bi bi-tags me-1"></i>Géneros</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'editorial_list' %}"><i class="bi bi-buildings me-1"></i>Editoriales</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'biblioteca_list' %}"><i class="bi bi-building me-1"></i>Bibliotecas</a>
+                            </li>
+                        {% endif %}
+                    {% endif %}
+                </ul>
+
+                <div class="d-flex align-items-center gap-2">
+                    {% if user.is_authenticated %}
+                        {% if can_manage %}
+                            <a href="/api/" class="btn btn-tech-secondary btn-sm px-3 text-nowrap">
+                                <i class="bi bi-braces me-1"></i>API
+                            </a>
+                        {% endif %}
+
+                        <div class="dropdown">
+                            <button class="btn btn-admin-role btn-sm px-3 dropdown-toggle d-flex align-items-center gap-2 text-nowrap" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-person-circle"></i>
+                                <span>{{ user.username }}</span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end user-menu-dropdown p-2 rounded-3 mt-2">
+                                <li class="px-2 py-2 mb-1" style="border-bottom: 1px solid var(--border-subtle);">
+                                    <div class="fw-semibold small" style="color: var(--text-main);">{{ user.username }}</div>
+                                    <div class="small" style="color: var(--accent-amber-light);">{{ user_role_label }}</div>
+                                </li>
+                                {% if is_admin_role %}
+                                    <li>
+                                        <a class="dropdown-item" href="/admin/">
+                                            <i class="bi bi-shield-lock me-2"></i>Panel Admin
+                                        </a>
+                                    </li>
+                                {% endif %}
+                                {% if can_manage %}
+                                    <li>
+                                        <a class="dropdown-item" href="/api/">
+                                            <i class="bi bi-braces me-2"></i>API REST
+                                        </a>
+                                    </li>
+                                {% endif %}
+                                <li><hr class="dropdown-divider my-1" style="border-color: var(--border-subtle);"></li>
+                                <li>
+                                    <form method="post" action="{% url 'logout' %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="dropdown-item dropdown-item-danger w-100 text-start">
+                                            <i class="bi bi-box-arrow-right me-2"></i>Cerrar sesión
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-amber btn-sm px-4 text-nowrap">
+                            <i class="bi bi-box-arrow-in-right me-1"></i>Iniciar sesión
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
         </div>
-
-        <div class="menu">
-            <a href="#">Inicio</a>
-            <a href="#">Libros</a>
-            <a href="#">Autores</a>
-            <a href="#">Categorías</a>
-            <a href="#" class="btn-login">Iniciar sesión</a>
-        </div>
-
     </nav>
 
+    <!-- MENSAJES FLASH -->
+    <div class="container mt-3">
+        {% bootstrap_messages %}
+    </div>
 
-    <!-- HERO -->
-
-    {% block contenido %}
-    {% endblock %}
-
+    <!-- CONTENIDO PRINCIPAL -->
+    <main>
+        {% block contenido %}
+        {% endblock %}
+    </main>
 
     <!-- FOOTER -->
-
-    <footer>
-
-        <strong>📚 Biblioteca Digital</strong>
-
-        <p>
-            Sistema de gestión bibliotecaria
-        </p>
-
+    <footer class="editorial-footer py-4 mt-5">
+        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+            <span class="fw-semibold">
+                <i class="bi bi-book-half me-1 brand-icon"></i> Biblioteca Digital
+            </span>
+            <small class="text-secondary-editorial">Sistema de gestión bibliotecaria · Todos los derechos reservados</small>
+        </div>
     </footer>
 
-
+    {% bootstrap_javascript %}
 </body>
 </html>

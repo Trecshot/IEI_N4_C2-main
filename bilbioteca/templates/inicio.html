@@ -1,112 +1,321 @@
 {% extends 'base.html' %}
 
 {% block titulo %}
-    <title>Biblioteca Digital</title>
+    <title>Inicio — Biblioteca Digital</title>
 {% endblock %}
 
 {% block contenido %}
-    <section class="hero">
+    <!-- HERO -->
+    <section class="hero-section py-5">
+        <div class="container py-3">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-7">
+                    <span class="badge hero-pill mb-3 px-3 py-2 rounded-pill">
+                        <i class="bi bi-stars me-1"></i> Plataforma de Gestión Bibliotecaria
+                    </span>
+                    <h1 class="display-5 fw-bold font-serif mb-3" style="color: var(--text-main);">
+                        Gestión integral de Biblioteca Digital
+                    </h1>
+                    <p class="lead text-secondary-editorial mb-4">
+                        Explora el catálogo de libros, descubre nuevos autores, gestiona préstamos
+                        y mantén organizada toda la información de tu biblioteca en un solo lugar.
+                    </p>
 
-        <div class="hero-content">
+                    {% if user.is_authenticated %}
+                        <form action="{% url 'libro_list' %}" method="get" class="input-group input-group-lg hero-search-group">
+                            <input
+                                type="text"
+                                name="q"
+                                class="form-control"
+                                placeholder="Buscar libro por título, autor o subgénero..."
+                            >
+                            <button class="btn btn-amber rounded-3 px-4" type="submit">
+                                <i class="bi bi-search me-1"></i> Buscar
+                            </button>
+                        </form>
+                    {% else %}
+                        <div class="d-flex flex-wrap gap-3">
+                            <a href="{% url 'login' %}" class="btn btn-amber btn-lg px-4">
+                                <i class="bi bi-box-arrow-in-right me-2"></i>Iniciar sesión
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
 
-            <h1>
-                Descubre tu próxima
-                <span>gran lectura</span>
-            </h1>
-
-            <p>
-                Explora nuestra colección de libros, descubre nuevos autores
-                y encuentra historias que te acompañarán en cada página.
-            </p>
-
-            <div class="search-box">
-
-                <input
-                    type="text"
-                    placeholder="Buscar por título, autor o categoría..."
-                >
-
-                <button>
-                    Buscar
-                </button>
-
+                <div class="col-lg-5 text-center d-none d-lg-block">
+                    <!-- Libro en trazo fino (#262B28) con marcapáginas en ámbar (#D9822B) -->
+                    <svg width="230" height="230" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <rect x="34" y="24" width="132" height="154" rx="14" stroke="#262B28" stroke-width="3.5"/>
+                        <line x1="60" y1="24" x2="60" y2="178" stroke="#262B28" stroke-width="3"/>
+                        <line x1="24" y1="54" x2="42" y2="54" stroke="#262B28" stroke-width="3.5" stroke-linecap="round"/>
+                        <line x1="24" y1="84" x2="42" y2="84" stroke="#262B28" stroke-width="3.5" stroke-linecap="round"/>
+                        <line x1="24" y1="114" x2="42" y2="114" stroke="#262B28" stroke-width="3.5" stroke-linecap="round"/>
+                        <line x1="24" y1="144" x2="42" y2="144" stroke="#262B28" stroke-width="3.5" stroke-linecap="round"/>
+                        <line x1="78" y1="118" x2="144" y2="118" stroke="#262B28" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="78" y1="136" x2="128" y2="136" stroke="#262B28" stroke-width="3" stroke-linecap="round"/>
+                        <path d="M114 24V94L129 81L144 94V24H114Z" fill="#D9822B" fill-opacity="0.18" stroke="#D9822B" stroke-width="3.5" stroke-linejoin="round"/>
+                    </svg>
+                </div>
             </div>
-
         </div>
-
-
-        <div class="hero-illustration">
-            📖
-        </div>
-
     </section>
 
-
-    <!-- QUICK ACCESS -->
-
-    <section class="quick-access">
-
-        <div class="section-title">
-
-            <h2>Explora nuestra biblioteca</h2>
-
-            <p>
-                Encuentra rápidamente lo que estás buscando
-            </p>
-
-        </div>
-
-
-        <div class="cards">
-
-            <div class="card">
-
-                <div class="card-icon">
-                    📚
-                </div>
-
-                <h3>Catálogo</h3>
-
-                <p>
-                    Explora todos los libros disponibles
-                    en nuestra biblioteca.
-                </p>
-
+    <!-- CONTENIDO SEGÚN AUTENTICACIÓN Y ROL -->
+    <section class="container py-5">
+        {% if not user.is_authenticated %}
+            <div class="text-center mb-5">
+                <h2 class="fw-bold font-serif" style="color: var(--text-main);">Bienvenido a la Biblioteca Digital</h2>
+                <p class="text-secondary-editorial">Inicia sesión con tu cuenta para explorar el catálogo o administrar la biblioteca</p>
             </div>
 
-
-            <div class="card">
-
-                <div class="card-icon">
-                    ✍️
+            <div class="row row-cols-1 row-cols-md-3 g-4">
+                <div class="col">
+                    <div class="card h-100 module-card">
+                        <div class="card-body text-center d-flex flex-column align-items-center p-4">
+                            <div class="module-icon-box mb-3"><i class="bi bi-book"></i></div>
+                            <h5 class="card-title fw-semibold mb-2" style="color: var(--text-main);">Catálogo Bibliográfico</h5>
+                            <p class="card-text text-secondary-editorial small mb-0">
+                                Consulta títulos, autores, géneros literarios, ediciones y disponibilidad de ejemplares.
+                            </p>
+                        </div>
+                    </div>
                 </div>
-
-                <h3>Autores</h3>
-
-                <p>
-                    Conoce a los autores y descubre
-                    sus principales obras.
+                <div class="col">
+                    <div class="card h-100 module-card">
+                        <div class="card-body text-center d-flex flex-column align-items-center p-4">
+                            <div class="module-icon-box mb-3"><i class="bi bi-arrow-left-right"></i></div>
+                            <h5 class="card-title fw-semibold mb-2" style="color: var(--text-main);">Gestión de Préstamos</h5>
+                            <p class="card-text text-secondary-editorial small mb-0">
+                                Control ordenado de ejemplares, fechas de entrega, devoluciones y registro de lectores.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card h-100 module-card">
+                        <div class="card-body text-center d-flex flex-column align-items-center p-4">
+                            <div class="module-icon-box mb-3"><i class="bi bi-shield-check"></i></div>
+                            <h5 class="card-title fw-semibold mb-2" style="color: var(--text-main);">Acceso Seguro por Rol</h5>
+                            <p class="card-text text-secondary-editorial small mb-0">
+                                Cada usuario accede únicamente a las funciones que le corresponden: Administrador, Bibliotecario o Lector.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="text-center mb-5">
+                <h2 class="fw-bold font-serif" style="color: var(--text-main);">Explora la Biblioteca</h2>
+                <p class="text-secondary-editorial">
+                    {% if can_manage %}
+                        Selecciona una sección para consultar y administrar la información
+                    {% else %}
+                        Consulta el catálogo disponible en la biblioteca
+                    {% endif %}
                 </p>
-
             </div>
 
-
-            <div class="card">
-
-                <div class="card-icon">
-                    🔎
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+                <div class="col">
+                    <a href="{% url 'libro_list' %}" class="card h-100 text-decoration-none module-card">
+                        <div class="card-body text-center d-flex flex-column align-items-center p-4">
+                            <div class="module-icon-box mb-3"><i class="bi bi-book"></i></div>
+                            <h5 class="card-title fw-semibold mb-1" style="color: var(--text-main);">Libros</h5>
+                            <p class="card-text text-secondary-editorial small mb-3">Catálogo principal de títulos registrados.</p>
+                            <span class="badge module-count-pill rounded-pill mt-auto px-3 py-2">{{ stats.libros }} registros</span>
+                        </div>
+                    </a>
                 </div>
 
-                <h3>Buscar libros</h3>
+                <div class="col">
+                    <a href="{% url 'autor_list' %}" class="card h-100 text-decoration-none module-card">
+                        <div class="card-body text-center d-flex flex-column align-items-center p-4">
+                            <div class="module-icon-box mb-3"><i class="bi bi-pen"></i></div>
+                            <h5 class="card-title fw-semibold mb-1" style="color: var(--text-main);">Autores</h5>
+                            <p class="card-text text-secondary-editorial small mb-3">Biografías, pseudónimos y nacionalidades.</p>
+                            <span class="badge module-count-pill rounded-pill mt-auto px-3 py-2">{{ stats.autores }} registros</span>
+                        </div>
+                    </a>
+                </div>
 
-                <p>
-                    Encuentra rápidamente un libro
-                    utilizando nuestro buscador.
-                </p>
+                <div class="col">
+                    <a href="{% url 'biblioteca_list' %}" class="card h-100 text-decoration-none module-card">
+                        <div class="card-body text-center d-flex flex-column align-items-center p-4">
+                            <div class="module-icon-box mb-3"><i class="bi bi-building"></i></div>
+                            <h5 class="card-title fw-semibold mb-1" style="color: var(--text-main);">Bibliotecas</h5>
+                            <p class="card-text text-secondary-editorial small mb-3">Sedes, contacto y direcciones físicas.</p>
+                            <span class="badge module-count-pill rounded-pill mt-auto px-3 py-2">{{ stats.bibliotecas }} registros</span>
+                        </div>
+                    </a>
+                </div>
 
+                <div class="col">
+                    <a href="{% url 'genero_list' %}" class="card h-100 text-decoration-none module-card">
+                        <div class="card-body text-center d-flex flex-column align-items-center p-4">
+                            <div class="module-icon-box mb-3"><i class="bi bi-tags"></i></div>
+                            <h5 class="card-title fw-semibold mb-1" style="color: var(--text-main);">Géneros</h5>
+                            <p class="card-text text-secondary-editorial small mb-3">Clasificación literaria principal.</p>
+                            <span class="badge module-count-pill rounded-pill mt-auto px-3 py-2">{{ stats.generos }} registros</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col">
+                    <a href="{% url 'subgenero_list' %}" class="card h-100 text-decoration-none module-card">
+                        <div class="card-body text-center d-flex flex-column align-items-center p-4">
+                            <div class="module-icon-box mb-3"><i class="bi bi-bookmark-star"></i></div>
+                            <h5 class="card-title fw-semibold mb-1" style="color: var(--text-main);">Subgéneros</h5>
+                            <p class="card-text text-secondary-editorial small mb-3">Subcategorías asociadas a cada género.</p>
+                            <span class="badge module-count-pill rounded-pill mt-auto px-3 py-2">{{ stats.subgeneros }} registros</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col">
+                    <a href="{% url 'editorial_list' %}" class="card h-100 text-decoration-none module-card">
+                        <div class="card-body text-center d-flex flex-column align-items-center p-4">
+                            <div class="module-icon-box mb-3"><i class="bi bi-buildings"></i></div>
+                            <h5 class="card-title fw-semibold mb-1" style="color: var(--text-main);">Editoriales</h5>
+                            <p class="card-text text-secondary-editorial small mb-3">Empresas encargadas de publicaciones.</p>
+                            <span class="badge module-count-pill rounded-pill mt-auto px-3 py-2">{{ stats.editoriales }} registros</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col">
+                    <a href="{% url 'idioma_list' %}" class="card h-100 text-decoration-none module-card">
+                        <div class="card-body text-center d-flex flex-column align-items-center p-4">
+                            <div class="module-icon-box mb-3"><i class="bi bi-translate"></i></div>
+                            <h5 class="card-title fw-semibold mb-1" style="color: var(--text-main);">Idiomas</h5>
+                            <p class="card-text text-secondary-editorial small mb-3">Idiomas disponibles para ediciones.</p>
+                            <span class="badge module-count-pill rounded-pill mt-auto px-3 py-2">{{ stats.idiomas }} registros</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col">
+                    <a href="{% url 'edicion_list' %}" class="card h-100 text-decoration-none module-card">
+                        <div class="card-body text-center d-flex flex-column align-items-center p-4">
+                            <div class="module-icon-box mb-3"><i class="bi bi-calendar-event"></i></div>
+                            <h5 class="card-title fw-semibold mb-1" style="color: var(--text-main);">Ediciones</h5>
+                            <p class="card-text text-secondary-editorial small mb-3">Fechas de publicación por editorial e idioma.</p>
+                            <span class="badge module-count-pill rounded-pill mt-auto px-3 py-2">{{ stats.ediciones }} registros</span>
+                        </div>
+                    </a>
+                </div>
+
+                {% if can_manage %}
+                <div class="col">
+                    <a href="{% url 'usuario_list' %}" class="card h-100 text-decoration-none module-card">
+                        <div class="card-body text-center d-flex flex-column align-items-center p-4">
+                            <div class="module-icon-box mb-3"><i class="bi bi-people"></i></div>
+                            <h5 class="card-title fw-semibold mb-1" style="color: var(--text-main);">Usuarios</h5>
+                            <p class="card-text text-secondary-editorial small mb-3">Lectores registrados en el sistema.</p>
+                            <span class="badge module-count-pill rounded-pill mt-auto px-3 py-2">{{ stats.usuarios }} registros</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col">
+                    <a href="{% url 'prestamo_list' %}" class="card h-100 text-decoration-none module-card">
+                        <div class="card-body text-center d-flex flex-column align-items-center p-4">
+                            <div class="module-icon-box mb-3"><i class="bi bi-arrow-left-right"></i></div>
+                            <h5 class="card-title fw-semibold mb-1" style="color: var(--text-main);">Préstamos</h5>
+                            <p class="card-text text-secondary-editorial small mb-3">Control de entregas y devoluciones.</p>
+                            <span class="badge module-count-pill rounded-pill mt-auto px-3 py-2">{{ stats.prestamos }} registros</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col">
+                    <a href="{% url 'inventario_list' %}" class="card h-100 text-decoration-none module-card">
+                        <div class="card-body text-center d-flex flex-column align-items-center p-4">
+                            <div class="module-icon-box mb-3"><i class="bi bi-upc-scan"></i></div>
+                            <h5 class="card-title fw-semibold mb-1" style="color: var(--text-main);">Inventario</h5>
+                            <p class="card-text text-secondary-editorial small mb-3">Ejemplares físicos y códigos de barra.</p>
+                            <span class="badge module-count-pill rounded-pill mt-auto px-3 py-2">{{ stats.inventarios }} registros</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col">
+                    <a href="{% url 'estado_list' %}" class="card h-100 text-decoration-none module-card">
+                        <div class="card-body text-center d-flex flex-column align-items-center p-4">
+                            <div class="module-icon-box mb-3"><i class="bi bi-check2-circle"></i></div>
+                            <h5 class="card-title fw-semibold mb-1" style="color: var(--text-main);">Estados</h5>
+                            <p class="card-text text-secondary-editorial small mb-3">Condición física de los ejemplares.</p>
+                            <span class="badge module-count-pill rounded-pill mt-auto px-3 py-2">{{ stats.estados }} registros</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col">
+                    <a href="{% url 'ubicacion_list' %}" class="card h-100 text-decoration-none module-card">
+                        <div class="card-body text-center d-flex flex-column align-items-center p-4">
+                            <div class="module-icon-box mb-3"><i class="bi bi-geo-alt"></i></div>
+                            <h5 class="card-title fw-semibold mb-1" style="color: var(--text-main);">Ubicaciones</h5>
+                            <p class="card-text text-secondary-editorial small mb-3">Estanterías y sectores de biblioteca.</p>
+                            <span class="badge module-count-pill rounded-pill mt-auto px-3 py-2">{{ stats.ubicaciones }} registros</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col">
+                    <a href="{% url 'pais_list' %}" class="card h-100 text-decoration-none module-card">
+                        <div class="card-body text-center d-flex flex-column align-items-center p-4">
+                            <div class="module-icon-box mb-3"><i class="bi bi-globe-americas"></i></div>
+                            <h5 class="card-title fw-semibold mb-1" style="color: var(--text-main);">Países</h5>
+                            <p class="card-text text-secondary-editorial small mb-3">Catálogo mundial con códigos ISO.</p>
+                            <span class="badge module-count-pill rounded-pill mt-auto px-3 py-2">{{ stats.paises }} registros</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col">
+                    <a href="{% url 'region_list' %}" class="card h-100 text-decoration-none module-card">
+                        <div class="card-body text-center d-flex flex-column align-items-center p-4">
+                            <div class="module-icon-box mb-3"><i class="bi bi-map"></i></div>
+                            <h5 class="card-title fw-semibold mb-1" style="color: var(--text-main);">Regiones</h5>
+                            <p class="card-text text-secondary-editorial small mb-3">Regiones disponibles en el sistema.</p>
+                            <span class="badge module-count-pill rounded-pill mt-auto px-3 py-2">{{ stats.regiones }} registros</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col">
+                    <a href="{% url 'provincia_list' %}" class="card h-100 text-decoration-none module-card">
+                        <div class="card-body text-center d-flex flex-column align-items-center p-4">
+                            <div class="module-icon-box mb-3"><i class="bi bi-compass"></i></div>
+                            <h5 class="card-title fw-semibold mb-1" style="color: var(--text-main);">Provincias</h5>
+                            <p class="card-text text-secondary-editorial small mb-3">Provincias asociadas a cada región.</p>
+                            <span class="badge module-count-pill rounded-pill mt-auto px-3 py-2">{{ stats.provincias }} registros</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col">
+                    <a href="{% url 'comuna_list' %}" class="card h-100 text-decoration-none module-card">
+                        <div class="card-body text-center d-flex flex-column align-items-center p-4">
+                            <div class="module-icon-box mb-3"><i class="bi bi-pin-map"></i></div>
+                            <h5 class="card-title fw-semibold mb-1" style="color: var(--text-main);">Comunas</h5>
+                            <p class="card-text text-secondary-editorial small mb-3">Comunas asociadas a cada provincia.</p>
+                            <span class="badge module-count-pill rounded-pill mt-auto px-3 py-2">{{ stats.comunas }} registros</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col">
+                    <a href="{% url 'direccion_list' %}" class="card h-100 text-decoration-none module-card">
+                        <div class="card-body text-center d-flex flex-column align-items-center p-4">
+                            <div class="module-icon-box mb-3"><i class="bi bi-house"></i></div>
+                            <h5 class="card-title fw-semibold mb-1" style="color: var(--text-main);">Direcciones</h5>
+                            <p class="card-text text-secondary-editorial small mb-3">Direcciones para bibliotecas y usuarios.</p>
+                            <span class="badge module-count-pill rounded-pill mt-auto px-3 py-2">{{ stats.direcciones }} registros</span>
+                        </div>
+                    </a>
+                </div>
+                {% endif %}
             </div>
-
-        </div>
-
+        {% endif %}
     </section>
 {% endblock %}

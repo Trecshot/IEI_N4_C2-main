@@ -1,13 +1,19 @@
 # IEI_N4_C2 – Backend Biblioteca con Django
 
-API REST para la gestión de una biblioteca, construida con **Django**, **Django REST Framework** y **MySQL**.
+Aplicación web y API REST para la gestión de una biblioteca, construida con **Django**, **Django REST Framework** y **MySQL/MariaDB (XAMPP)**. Incluye un **CRUD web completo mediante vistas basadas en clases (CBV)** nativas de Django, formularios personalizados (`ModelForm`), navegación entre pantallas y la API REST de evaluaciones anteriores.
 
 ## Estructura
 
 | Carpeta / archivo | Descripción |
 | --- | --- |
 | `django_core/` | Configuración del proyecto (`settings.py`, `urls.py`) |
-| `bilbioteca/` | Aplicación: modelos, serializers, vistas, rutas, fixtures y templates |
+| `bilbioteca/models.py` | Modelo de datos completo (18 entidades) |
+| `bilbioteca/forms.py` | Formularios `ModelForm` personalizados con widgets y atributos HTML |
+| `bilbioteca/views.py` | Vistas CBV (`ListView`, `DetailView`, `CreateView`, `UpdateView`, `DeleteView`, `InicioView`) y `ModelViewSet` de DRF |
+| `bilbioteca/urls.py` | Rutas web del CRUD y router de la API REST |
+| `bilbioteca/serializer.py` | Serializers para Django REST Framework |
+| `bilbioteca/templates/` | Plantilla base (`base.html`), bienvenida pública (`inicio.html`) y vistas CRUD (`crud/`) |
+| `bilbioteca/fixtures/` | Datos iniciales (`data_paises`, `data_regiones`, `data_provincias`, `data_comunas`, `genero`) |
 | `setup_db.sql` | Script SQL para crear la base de datos, el usuario y sus permisos |
 | `.env.example` | Plantilla de variables de entorno |
 | `requirements.txt` | Dependencias del proyecto |
@@ -16,8 +22,8 @@ API REST para la gestión de una biblioteca, construida con **Django**, **Django
 
 ```powershell
 # 1. Crear y activar el ambiente virtual
-python -m venv nombre_ambiente
-.\nombre_ambiente\Scripts\Activate
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 # Si PowerShell bloquea la activación:
 Set-ExecutionPolicy Bypass -Scope CurrentUser
 
@@ -28,7 +34,7 @@ pip install -r requirements.txt
 # 3. Crear el archivo de entorno y completar los valores
 copy .env.example .env
 
-# 4. Crear base de datos y usuario (como root)
+# 4. Crear base de datos y usuario (como root en MySQL/XAMPP)
 mysql -u root -p < setup_db.sql
 
 # 5. Aplicar migraciones y cargar datos iniciales
@@ -50,35 +56,39 @@ DEBUG=True
 SECRET_KEY=su_secret_key
 DB_NAME=biblioteca_db
 DB_USER=biblioteca_user
-DB_PASSWORD=password_seguro_123
+DB_PASSWORD=password_seguro
 DB_HOST=localhost
 DB_PORT=3306
 ```
 
-Se leen en `settings.py` con **django-environ**:
+## CRUD Web (CBV nativas de Django)
 
-```python
-env = environ.Env(DEBUG=(bool, False))
-environ.Env.read_env(os.path.join(BASE_DIR, '.env'))
-SECRET_KEY = env('SECRET_KEY')
-```
+Todas las 18 entidades del modelo cuentan con las 5 vistas genéricas basadas en clases (**`ListView`**, **`DetailView`**, **`CreateView`**, **`UpdateView`** y **`DeleteView`**) y sus formularios personalizados en `bilbioteca/forms.py` (`ModelForm` con campos explícitos y widgets HTML como `TextInput`, `NumberInput`, `EmailInput`, `URLInput`, `PasswordInput`, `DateInput`, `DateTimeInput`, `Select`, `Textarea` y `CheckboxInput`). No se omitió ninguna entidad.
 
-## API REST
+- **Vista pública de bienvenida**: http://127.0.0.1:8000/
+- **Panel Admin de Django**: http://127.0.0.1:8000/admin/
 
-Cada modelo expone un CRUD completo (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`) mediante `ModelViewSet` y `DefaultRouter`.
+### Patrón de URLs por entidad
 
-- Raíz de la API: http://127.0.0.1:8000/bilbioteca/api/
-- Admin de Django: http://127.0.0.1:8000/admin/
+Para cada entidad (`paises`, `regiones`, `provincias`, `comunas`, `direcciones`, `bibliotecas`, `autores`, `generos`, `subgeneros`, `editoriales`, `idiomas`, `ediciones`, `libros`, `estados`, `ubicaciones`, `inventarios`, `usuarios`, `prestamos`):
 
-Endpoints: `paises`, `regiones`, `provincias`, `comunas`, `direcciones`, `bibliotecas`, `autores`, `generos`, `subgeneros`, `editoriales`, `idiomas`, `ediciones`, `libros`, `estados`, `ubicaciones`, `inventarios`, `usuarios`, `prestamos`.
+| Operación | Vista CBV | Ruta |
+| --- | --- | --- |
+| Listar | `ListView` | `/<entidad>/` |
+| Crear | `CreateView` | `/<entidad>/crear/` |
+| Ver detalle | `DetailView` | `/<entidad>/<id>/` |
+| Editar | `UpdateView` | `/<entidad>/<id>/editar/` |
+| Eliminar (con confirmación) | `DeleteView` | `/<entidad>/<id>/eliminar/` |
 
-Ejemplo: `GET /bilbioteca/api/regiones/` lista las regiones y `GET /bilbioteca/api/regiones/1/` obtiene una.
+Ejemplo con géneros: `/generos/`, `/generos/crear/`, `/generos/1/`, `/generos/1/editar/`, `/generos/1/eliminar/`.
 
-Flujo para agregar un nuevo recurso:
-1. Modelo en `models.py` → `python manage.py makemigrations` y `python manage.py migrate`
-2. Serializer en `serializer.py` (`fields = '__all__'`)
-3. `ModelViewSet` en `views.py`
-4. `router.register(...)` en `bilbioteca/urls.py`
+## API REST (Django REST Framework)
+
+Cada modelo mantiene su CRUD completo (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`) mediante `ModelViewSet` y `DefaultRouter`.
+
+- **Raíz de la API**: http://127.0.0.1:8000/api/
+
+Ejemplo: `GET /api/regiones/` lista las regiones y `GET /api/regiones/1/` obtiene una.
 
 ## Comandos útiles
 
@@ -89,8 +99,5 @@ Flujo para agregar un nuevo recurso:
 | `python manage.py migrate` | Aplica las migraciones a la DB |
 | `python manage.py loaddata <fixture>` | Carga datos iniciales desde `bilbioteca/fixtures/` |
 | `python manage.py createsuperuser` | Crea un usuario administrador |
-| `pip freeze > requirements.txt` | Actualiza la lista de dependencias tras instalar una librería |
+| `python manage.py test` | Ejecuta las pruebas automatizadas |
 | `deactivate` | Desactiva el ambiente virtual |
-
-> [!NOTE]
-> Con `DEBUG=False` Django muestra la plantilla `404.html` en vez de información del servidor; los archivos estáticos requieren `python manage.py collectstatic` o `runserver --insecure`.

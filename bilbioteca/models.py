@@ -19,6 +19,8 @@ class Pais(models.Model):
     habilitado = models.BooleanField(str_habilitado,default=True,null=False)
     class Meta:
         db_table_comment = "Información de paises del mundo, para asociar a autores y lectores."
+    def __str__(self):
+        return f"{self.nombre} ({self.iso_2})"
 
 class Region(models.Model):
     codigo = models.CharField(str_codigo,max_length=2,null=False)
@@ -26,6 +28,8 @@ class Region(models.Model):
     habilitado = models.BooleanField(str_habilitado,default=True,null=False)
     class Meta:
         db_table_comment = "Regiones de Chile, data de SUBDERE."
+    def __str__(self):
+        return f"{self.codigo} - {self.region}"
 
 class Provincia(models.Model):
     codigo = models.CharField(str_codigo,max_length=3,null=False)
@@ -34,6 +38,8 @@ class Provincia(models.Model):
     habilitado = models.BooleanField(str_habilitado,default=True,null=False)
     class Meta:
         db_table_comment = "Provincias de Chile, data de SUBDERE. Pertenece a una región específica."
+    def __str__(self):
+        return f"{self.provincia} ({self.region.region})"
 
 class Comuna(models.Model):
     codigo = models.CharField(str_codigo,max_length=5,null=False)
@@ -42,6 +48,8 @@ class Comuna(models.Model):
     habilitado = models.BooleanField(str_habilitado,default=True,null=False)
     class Meta:
         db_table_comment = "Comunas de Chile, data de SUBDERE. Pertenece a una provincia específica."
+    def __str__(self):
+        return f"{self.comuna} ({self.provincia.provincia})"
 
 class Direccion(models.Model):
     comuna = models.ForeignKey(Comuna,on_delete=models.CASCADE,null=False)
@@ -53,6 +61,10 @@ class Direccion(models.Model):
     updated_at = models.DateTimeField(str_fecha_actualizacion,auto_now=True)
     class Meta:
         db_table_comment = "Provincias de Chile, data de SUBDERE. Pertenece a una región específica."
+    def __str__(self):
+        partes = [p for p in [self.calle, self.numero, self.departamento] if p]
+        texto = " ".join(partes) if partes else "Sin calle"
+        return f"{texto}, {self.comuna.comuna}"
 
 class Biblioteca(models.Model):
     nombre = models.CharField(str_nombre,max_length=50,null=False)
@@ -65,6 +77,8 @@ class Biblioteca(models.Model):
     updated_at = models.DateTimeField(str_fecha_actualizacion,auto_now=True)
     class Meta:
         db_table_comment = "Datos de biblioteca."
+    def __str__(self):
+        return self.nombre
 
 class Autor(models.Model):
     nombre = models.CharField(str_nombre,max_length=100,null=False)
@@ -78,6 +92,8 @@ class Autor(models.Model):
     updated_at = models.DateTimeField(str_fecha_actualizacion,auto_now=True)
     class Meta:
         db_table_comment = "Datos de autores asociados a publicaciones/libros."
+    def __str__(self):
+        return f"{self.nombre} ({self.pseudonimo})" if self.pseudonimo else self.nombre
 
 class Genero(models.Model):
     genero = models.CharField("Género Literario",max_length=30,null=False)
@@ -87,6 +103,8 @@ class Genero(models.Model):
     updated_at = models.DateTimeField(str_fecha_actualizacion,auto_now=True)
     class Meta:
         db_table_comment = "Géneros literarios asociados a subgéneros."
+    def __str__(self):
+        return self.genero
 
 class SubGenero(models.Model):
     subgenero = models.CharField("Sub-Género Literario",max_length=30,null=False)
@@ -97,6 +115,8 @@ class SubGenero(models.Model):
     updated_at = models.DateTimeField(str_fecha_actualizacion,auto_now=True)
     class Meta:
         db_table_comment = "Subgéneros literarios asociados a publicaciones/libros."
+    def __str__(self):
+        return f"{self.subgenero} ({self.genero.genero})"
 
 class Editorial(models.Model):
     nombre = models.CharField(str_nombre,max_length=50,null=False)
@@ -109,6 +129,8 @@ class Editorial(models.Model):
     updated_at = models.DateTimeField(str_fecha_actualizacion,auto_now=True)
     class Meta:
         db_table_comment = "Datos de empresas encargadas de publicaciones."
+    def __str__(self):
+        return self.nombre
 
 class Idioma(models.Model):
     idioma = models.CharField("Idioma",max_length=30,null=False)
@@ -117,6 +139,8 @@ class Idioma(models.Model):
     updated_at = models.DateTimeField(str_fecha_actualizacion,auto_now=True)
     class Meta:
         db_table_comment = "Data de idiomas para asociar a publicaciones."
+    def __str__(self):
+        return self.idioma
 
 class Edicion(models.Model):
     fecha_edicion = models.DateField("Fecha Edición",null=False)
@@ -127,6 +151,8 @@ class Edicion(models.Model):
     updated_at = models.DateTimeField(str_fecha_actualizacion,auto_now=True)
     class Meta:
         db_table_comment = "Data específica de una publicación realizada por una editorial."
+    def __str__(self):
+        return f"{self.editorial.nombre} - {self.idioma.idioma} ({self.fecha_edicion})"
 
 class Libro(models.Model):
     titulo = models.CharField("Título",max_length=150,null=False)
@@ -140,6 +166,8 @@ class Libro(models.Model):
     updated_at = models.DateTimeField(str_fecha_actualizacion,auto_now=True)
     class Meta:
         db_table_comment = "Data específica de libros publicados pertenecientes a la bilbioteca."
+    def __str__(self):
+        return f"{self.titulo} - {self.autor.nombre}"
 
 class Estado(models.Model):
     estado = models.CharField("Estado",max_length=30,null=False)
@@ -149,6 +177,8 @@ class Estado(models.Model):
     updated_at = models.DateTimeField(str_fecha_actualizacion,auto_now=True)
     class Meta:
         db_table_comment = "Data de estado físico de ejemplares en la biblioteca."
+    def __str__(self):
+        return self.estado
 
 class Ubicacion(models.Model):
     codigo = models.CharField(str_codigo,max_length=15,null=False)
@@ -159,6 +189,8 @@ class Ubicacion(models.Model):
     updated_at = models.DateTimeField(str_fecha_actualizacion,auto_now=True)
     class Meta:
         db_table_comment = "Data de ubicación física de ejemplares en la biblioteca."
+    def __str__(self):
+        return f"{self.codigo} - {self.ubicacion}"
 
 class Inventario(models.Model):
     libro = models.ForeignKey(Libro,on_delete=models.CASCADE,null=False)
@@ -170,6 +202,8 @@ class Inventario(models.Model):
     updated_at = models.DateTimeField(str_fecha_actualizacion,auto_now=True)
     class Meta:
         db_table_comment = "Copias de un libro disponibles para préstamos en biblioteca."
+    def __str__(self):
+        return f"{self.libro.titulo} [{self.gtin}]"
 
 class Usuario(models.Model):
     nombre = models.CharField(str_nombre,max_length=150,null=False)
@@ -186,6 +220,8 @@ class Usuario(models.Model):
     updated_at = models.DateTimeField(str_fecha_actualizacion,auto_now=True)
     class Meta:
         db_table_comment = "Registro de usuarios de biblioteca."
+    def __str__(self):
+        return f"{self.nombre} ({self.rut})"
 
 class Prestamo(models.Model):
     libro = models.ForeignKey(Inventario,on_delete=models.CASCADE,null=False)
@@ -195,4 +231,6 @@ class Prestamo(models.Model):
     fecha_retorno = models.DateTimeField("Fecha Retorno",null=True)
     class Meta:
         db_table_comment = "Registro de préstamo de libros en la biblioteca."
+    def __str__(self):
+        return f"Préstamo #{self.pk}: {self.libro} -> {self.lector.nombre}"
 

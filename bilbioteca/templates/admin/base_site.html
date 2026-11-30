@@ -1,0 +1,634 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{{ title }} | Biblioteca Digital{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+    :root,
+    html[data-theme="dark"],
+    html[data-theme="light"],
+    html[data-theme="auto"] {
+        --primary: #141716;
+        --secondary: #111413;
+        --accent: #D9822B;
+        --primary-fg: #F2EFE9;
+
+        --body-fg: #F2EFE9;
+        --body-bg: #000000;
+        --body-quiet-color: #9CA39E;
+        --body-medium-color: #D1D5D2;
+        --body-loud-color: #F2EFE9;
+
+        --header-color: #F2EFE9;
+        --header-branding-color: #F2EFE9;
+        --header-bg: #111413;
+        --header-link-color: #9CA39E;
+
+        --breadcrumbs-fg: #9CA39E;
+        --breadcrumbs-link-fg: #E5A96D;
+        --breadcrumbs-bg: #0A0C0B;
+
+        --link-fg: #F2EFE9;
+        --link-hover-color: #E5A96D;
+        --link-selected-fg: #F3B778;
+
+        --hairline-color: #222624;
+        --border-color: #262B28;
+
+        --error-fg: #F87171;
+        --message-success-bg: rgba(46, 139, 87, 0.16);
+        --message-warning-bg: rgba(217, 130, 43, 0.16);
+        --message-error-bg: rgba(220, 38, 38, 0.16);
+
+        --darkened-bg: #141716;
+        --selected-bg: #181C1A;
+        --selected-row: #181C1A;
+
+        --button-fg: #0F1110;
+        --button-bg: #D9822B;
+        --button-hover-bg: #E5943C;
+        --default-button-bg: #D9822B;
+        --default-button-hover-bg: #E5943C;
+        --close-button-bg: #1E2321;
+        --close-button-hover-bg: #262B28;
+        --delete-button-bg: rgba(220, 38, 38, 0.2);
+        --delete-button-hover-bg: #DC2626;
+
+        --object-tools-fg: #F3B778;
+        --object-tools-bg: rgba(217, 130, 43, 0.14);
+        --object-tools-hover-bg: rgba(217, 130, 43, 0.25);
+
+        --font-family-primary: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    body {
+        background-color: #000000 !important;
+        color: #F2EFE9 !important;
+        font-family: var(--font-family-primary);
+    }
+
+    /* HEADER */
+    #header {
+        background: #111413 !important;
+        border-bottom: 1px solid #262B28;
+        padding: 14px 32px;
+    }
+
+    #site-name {
+        font-family: 'Lora', Georgia, serif;
+        font-weight: 700;
+        font-size: 1.3rem;
+        margin: 0;
+    }
+
+    #site-name a {
+        color: #F2EFE9 !important;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .admin-brand-dot {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background: rgba(217, 130, 43, 0.15);
+        border: 1px solid #D9822B;
+        color: #D9822B;
+        font-size: 0.95rem;
+    }
+
+    #user-tools {
+        font-size: 0.8rem;
+        letter-spacing: 0.04em;
+        color: #9CA39E;
+    }
+
+    #user-tools a {
+        color: #E5A96D !important;
+        border-bottom-color: transparent !important;
+    }
+
+    #user-tools a:hover {
+        color: #F2EFE9 !important;
+    }
+
+    /* BREADCRUMBS */
+    div.breadcrumbs {
+        background: #0A0C0B !important;
+        border-bottom: 1px solid #262B28;
+        padding: 10px 32px;
+        color: #9CA39E;
+    }
+
+    /* TITLES */
+    #content h1 {
+        font-family: 'Lora', Georgia, serif;
+        color: #F2EFE9;
+        font-weight: 700;
+        font-size: 1.65rem;
+        margin-bottom: 20px;
+    }
+
+    /* MODULES / CARDS */
+    .module,
+    #content-related .module,
+    .inline-group,
+    fieldset.module {
+        background: #141716 !important;
+        border: 1px solid #262B28 !important;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: none !important;
+    }
+
+    .module h2,
+    .module caption,
+    .inline-group h2 {
+        background: #111413 !important;
+        color: #E5A96D !important;
+        border-bottom: 1px solid #262B28;
+        font-size: 0.78rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        font-weight: 600;
+        padding: 11px 16px;
+    }
+
+    .module caption a.section {
+        color: #E5A96D !important;
+    }
+
+    /* TABLES */
+    table {
+        border-collapse: collapse;
+    }
+
+    .module table th,
+    .module table td,
+    #result_list th,
+    #result_list td {
+        border-bottom: 1px solid #222624 !important;
+        padding: 10px 14px;
+    }
+
+    #result_list thead th {
+        background: #111413 !important;
+        color: #9CA39E !important;
+        border-bottom: 1px solid #262B28 !important;
+    }
+
+    #result_list tbody tr,
+    .module table tbody tr {
+        background: #141716 !important;
+    }
+
+    #result_list tbody tr:hover,
+    .module table tbody tr:hover {
+        background: #161A18 !important;
+    }
+
+    /* ADD / CHANGE LINKS */
+    a.addlink {
+        color: #34D399 !important;
+    }
+
+    a.changelink,
+    a.viewlink {
+        color: #FBBF24 !important;
+    }
+
+    a.deletelink {
+        color: #F87171 !important;
+    }
+
+    /* OBJECT TOOLS BUTTONS */
+    .object-tools a:link,
+    .object-tools a:visited {
+        background: rgba(217, 130, 43, 0.14) !important;
+        border: 1px solid #D9822B !important;
+        color: #F3B778 !important;
+        border-radius: 8px;
+        font-weight: 600;
+    }
+
+    .object-tools a:hover {
+        background: #D9822B !important;
+        color: #0F1110 !important;
+    }
+
+    /* INPUTS & FORMS */
+    input[type="text"],
+    input[type="password"],
+    input[type="email"],
+    input[type="url"],
+    input[type="number"],
+    input[type="date"],
+    input[type="time"],
+    textarea,
+    select,
+    .vTextField {
+        background-color: #181C1A !important;
+        border: 1px solid #2E3431 !important;
+        color: #F2EFE9 !important;
+        border-radius: 6px;
+        padding: 7px 10px;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+        border-color: #D9822B !important;
+        outline: none !important;
+    }
+
+    /* SUBMIT / ACTION BUTTONS */
+    .button,
+    input[type="submit"],
+    input[type="button"],
+    .submit-row input,
+    a.button {
+        background: #D9822B !important;
+        color: #0F1110 !important;
+        border: 1px solid #D9822B !important;
+        border-radius: 8px !important;
+        font-weight: 600 !important;
+    }
+
+    .button:hover,
+    input[type="submit"]:hover,
+    .submit-row input:hover {
+        background: #E5943C !important;
+        border-color: #E5943C !important;
+    }
+
+    .submit-row {
+        background: #111413 !important;
+        border: 1px solid #262B28 !important;
+        border-radius: 10px;
+    }
+
+    .submit-row a.deletelink {
+        background: rgba(220, 38, 38, 0.16) !important;
+        border: 1px solid rgba(248, 113, 113, 0.45) !important;
+        color: #F87171 !important;
+        border-radius: 8px !important;
+    }
+
+    .submit-row a.deletelink:hover {
+        background: #DC2626 !important;
+        color: #F2EFE9 !important;
+    }
+
+    /* SIDEBAR & FILTERS */
+    #nav-sidebar,
+    #changelist-filter {
+        background: #0A0C0B !important;
+        border-color: #262B28 !important;
+    }
+
+    #changelist-filter h2 {
+        background: #111413 !important;
+        color: #E5A96D !important;
+    }
+
+    .toggle-nav-sidebar {
+        background: #111413 !important;
+        border-right: 1px solid #262B28 !important;
+        color: #E5A96D !important;
+    }
+
+    /* HIDE THEME TOGGLE BUTTON TO KEEP EDITORIAL DARK MODE CONSISTENT */
+    .theme-toggle {
+        display: none !important;
+    }
+
+    /* CALENDARIO Y RELOJ DE DJANGO ADMIN */
+    .calendarbox,
+    .clockbox {
+        width: 310px !important;
+        min-width: 290px !important;
+        max-width: 320px !important;
+        background: #141716 !important;
+        border: 1px solid #262B28 !important;
+        border-radius: 10px !important;
+        overflow: visible !important;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65) !important;
+    }
+
+    .cal-ym-bar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 34px;
+        background: #111413;
+        border-bottom: 1px solid #262B28;
+        position: relative;
+    }
+
+    .cal-dd {
+        position: relative;
+    }
+
+    .cal-dd-btn {
+        background-color: #181C1A !important;
+        border: 1px solid #2E3431 !important;
+        color: #F2EFE9 !important;
+        border-radius: 6px !important;
+        padding: 5px 10px !important;
+        font-size: 0.82rem !important;
+        font-weight: 600 !important;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 78px;
+        justify-content: space-between;
+    }
+
+    .cal-dd-btn:hover,
+    .cal-dd.open .cal-dd-btn {
+        border-color: #D9822B !important;
+    }
+
+    .cal-dd-btn::after {
+        content: '▾';
+        font-size: 0.72rem;
+        color: #9CA39E;
+    }
+
+    .cal-dd-menu {
+        display: none;
+        position: absolute;
+        top: calc(100% + 4px);
+        left: 0;
+        min-width: 100%;
+        max-height: 205px;
+        overflow-y: auto;
+        background: #181C1A;
+        border: 1px solid #2E3431;
+        border-radius: 8px;
+        padding: 4px;
+        z-index: 9999;
+        scrollbar-width: thin;
+        scrollbar-color: #343A37 #141716;
+    }
+
+    .cal-dd.open .cal-dd-menu {
+        display: block;
+    }
+
+    .cal-dd-item {
+        display: block;
+        width: 100%;
+        text-align: left;
+        background: transparent !important;
+        border: none !important;
+        color: #F2EFE9 !important;
+        font-size: 0.82rem !important;
+        font-weight: 500 !important;
+        padding: 5px 10px !important;
+        border-radius: 5px !important;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .cal-dd-item:hover {
+        background: #222624 !important;
+        color: #F3B778 !important;
+    }
+
+    .cal-dd-item.active {
+        background: #D9822B !important;
+        color: #0F1110 !important;
+        font-weight: 700 !important;
+    }
+
+    .calendarbox .calendar caption {
+        display: none !important;
+    }
+
+    .calendarbox .calendar table {
+        width: 100% !important;
+    }
+
+    .calendarbox table th,
+    .calendarbox table td {
+        padding: 6px 4px !important;
+        text-align: center !important;
+        font-size: 0.82rem !important;
+        border-bottom: 1px solid #222624 !important;
+    }
+
+    .calendarbox table th {
+        color: #9CA39E !important;
+        background: #111413 !important;
+    }
+
+    .calendarbox table td a {
+        display: inline-block;
+        width: 28px;
+        height: 28px;
+        line-height: 28px;
+        border-radius: 6px;
+        color: #F2EFE9 !important;
+        padding: 0 !important;
+    }
+
+    .calendarbox table td a:hover {
+        background: rgba(217, 130, 43, 0.22) !important;
+        color: #F3B778 !important;
+    }
+
+    .calendarbox table td.today a {
+        background: #D9822B !important;
+        color: #0F1110 !important;
+        font-weight: 700 !important;
+    }
+
+    .calendarbox .calendar-shortcuts {
+        display: none !important;
+    }
+
+    .clockbox .timelist li a {
+        background: #111413 !important;
+        color: #E5A96D !important;
+        border-top: 1px solid #262B28 !important;
+        padding: 8px 10px !important;
+        font-size: 0.8rem !important;
+    }
+
+    .calendarbox .calendar-cancel,
+    .clockbox .calendar-cancel {
+        background: #181C1A !important;
+        border-top: 1px solid #262B28 !important;
+        padding: 8px !important;
+    }
+
+    .calendarbox .calendar-cancel a,
+    .clockbox .calendar-cancel a {
+        color: #F87171 !important;
+        font-weight: 600 !important;
+        font-size: 0.82rem !important;
+    }
+
+    .calendarbox .calendarnav-previous,
+    .calendarbox .calendarnav-next {
+        top: 13px !important;
+        filter: brightness(1.6);
+    }
+</style>
+{% endblock %}
+
+{% block branding %}
+<div id="site-name">
+    <a href="{% url 'admin:index' %}">
+        <span class="admin-brand-dot">📚</span>
+        <span>Biblioteca Digital</span>
+    </a>
+</div>
+{% endblock %}
+
+{% block footer %}
+{{ block.super }}
+<script>
+(function() {
+    const MONTHS = [
+        'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+        'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+    ];
+
+    function createCustomDropdown(options, onSelect) {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'cal-dd';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cal-dd-btn';
+
+        const menu = document.createElement('div');
+        menu.className = 'cal-dd-menu';
+
+        const items = [];
+        options.forEach(function(opt) {
+            const item = document.createElement('button');
+            item.type = 'button';
+            item.className = 'cal-dd-item';
+            item.dataset.value = String(opt.value);
+            item.textContent = opt.label;
+            item.addEventListener('click', function(e) {
+                e.stopPropagation();
+                wrapper.classList.remove('open');
+                onSelect(opt.value);
+            });
+            menu.appendChild(item);
+            items.push(item);
+        });
+
+        btn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const wasOpen = wrapper.classList.contains('open');
+            document.querySelectorAll('.cal-dd.open').forEach(function(el) {
+                el.classList.remove('open');
+            });
+            if (!wasOpen) {
+                wrapper.classList.add('open');
+                const active = menu.querySelector('.cal-dd-item.active');
+                if (active) {
+                    active.scrollIntoView({ block: 'center' });
+                }
+            }
+        });
+
+        wrapper.appendChild(btn);
+        wrapper.appendChild(menu);
+
+        return {
+            el: wrapper,
+            setValue: function(val) {
+                const strVal = String(val);
+                items.forEach(function(it) {
+                    const isMatch = it.dataset.value === strVal;
+                    it.classList.toggle('active', isMatch);
+                    if (isMatch) {
+                        btn.textContent = it.textContent;
+                    }
+                });
+            }
+        };
+    }
+
+    document.addEventListener('click', function() {
+        document.querySelectorAll('.cal-dd.open').forEach(function(el) {
+            el.classList.remove('open');
+        });
+    });
+
+    function enhanceAdminCalendars() {
+        if (!window.DateTimeShortcuts || !DateTimeShortcuts.calendars) return;
+
+        const maxYear = new Date().getFullYear() + 5;
+        const minYear = 1800;
+
+        const yearOptions = [];
+        for (let y = maxYear; y >= minYear; y--) {
+            yearOptions.push({ value: y, label: String(y) });
+        }
+        const monthOptions = MONTHS.map(function(name, idx) {
+            return { value: idx + 1, label: name };
+        });
+
+        DateTimeShortcuts.calendars.forEach(function(cal, idx) {
+            const box = document.getElementById('calendarbox' + idx);
+            if (!box || box.querySelector('.cal-ym-bar')) return;
+
+            const bar = document.createElement('div');
+            bar.className = 'cal-ym-bar';
+
+            // 1. Primero selector de AÑO (con scroll limitado a la altura de la tarjeta)
+            const yearDD = createCustomDropdown(yearOptions, function(val) {
+                cal.currentYear = parseInt(val, 10);
+                cal.drawCurrent();
+            });
+
+            // 2. Después selector de MES
+            const monthDD = createCustomDropdown(monthOptions, function(val) {
+                cal.currentMonth = parseInt(val, 10);
+                cal.drawCurrent();
+            });
+
+            bar.appendChild(yearDD.el);
+            bar.appendChild(monthDD.el);
+
+            const calendarDiv = box.querySelector('.calendar');
+            if (calendarDiv) {
+                box.insertBefore(bar, calendarDiv);
+            }
+
+            function syncSelectors() {
+                yearDD.setValue(cal.currentYear);
+                monthDD.setValue(cal.currentMonth);
+            }
+
+            const origDrawCurrent = cal.drawCurrent.bind(cal);
+            cal.drawCurrent = function() {
+                origDrawCurrent();
+                syncSelectors();
+            };
+
+            syncSelectors();
+        });
+    }
+
+    window.addEventListener('load', enhanceAdminCalendars);
+})();
+</script>
+{% endblock %}

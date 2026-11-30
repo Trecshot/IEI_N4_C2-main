@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block titulo %}
+    <title>Eliminar {{ entity_name }} #{{ object.pk }} — Biblioteca Digital</title>
+{% endblock %}
+
+{% block contenido %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'inicio' %}">Inicio</a></li>
+            <li class="breadcrumb-item"><a href="{% url list_url_name %}">{{ entity_plural }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Eliminar #{{ object.pk }}</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 fw-bold font-serif mb-1" style="color: #F87171;">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>Eliminar {{ entity_name }}
+            </h1>
+            <p class="text-secondary-editorial mb-0">Confirme la eliminación permanente del registro.</p>
+        </div>
+
+        <a href="{% url list_url_name %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Volver al listado
+        </a>
+    </div>
+
+    <div class="editorial-card p-4" style="border-color: rgba(248, 113, 113, 0.4);">
+        <div class="alert alert-warning d-flex align-items-center gap-2" role="alert">
+            <i class="bi bi-exclamation-circle-fill fs-5"></i>
+            <div>
+                ¿Está seguro de que desea eliminar el registro <strong>{{ object }}</strong>?
+                Esta acción no se puede deshacer y podría eliminar registros relacionados en cascada.
+            </div>
+        </div>
+
+        <div class="row g-3 my-2">
+            {% for field in detail_fields|slice:":6" %}
+            <div class="col-md-4">
+                <div class="detail-box p-3">
+                    <div class="text-uppercase text-secondary-editorial fw-semibold small mb-1" style="letter-spacing: 0.05em;">{{ field.label }}</div>
+                    <div style="color: var(--text-main);">{{ field.value }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <form method="post" class="mt-4 pt-3 d-flex gap-2" style="border-top: 1px solid var(--border-subtle);">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger px-4">
+                <i class="bi bi-trash me-1"></i>Sí, eliminar {{ entity_name }}
+            </button>
+            <a href="{% url detail_url_name object.pk %}" class="btn btn-outline-secondary">Cancelar</a>
+        </form>
+    </div>
+</div>
+{% endblock %}
