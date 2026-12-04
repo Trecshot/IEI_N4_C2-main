@@ -35,7 +35,8 @@ pip install -r requirements.txt
 copy .env.example .env
 
 # 4. Crear base de datos y usuario (como root en MySQL/XAMPP)
-mysql -u root -p < setup_db.sql
+Get-Content setup_db.sql -Raw | mysql -u root -p
+# (En CMD o Git Bash también puedes usar: mysql -u root -p < setup_db.sql)
 
 # 5. Aplicar migraciones y cargar datos iniciales
 python manage.py migrate
