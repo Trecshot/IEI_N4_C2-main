@@ -1,8 +1,11 @@
+from typing import Any
+
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin
-from django.contrib.auth.views import LoginView, LogoutView
-from django.db.models import Q
-from django.shortcuts import redirect
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from django.contrib.auth.views import LoginView, LogoutView, redirect_to_login
+from django.core.exceptions import PermissionDenied
+from django.db.models import Q, QuerySet
+from django.http import HttpRequest, HttpResponse
 from django.urls import reverse_lazy
 from django.views.generic import (
     CreateView,
@@ -13,8 +16,10 @@ from django.views.generic import (
     UpdateView,
 )
 from rest_framework import viewsets
+from rest_framework.authentication import SessionAuthentication
 
-from .context_processors import get_user_role
+from .context_processors import get_user_role_label
+from .permissions import StrictDjangoModelPermissions
 from .forms import (
     AutorForm,
     BibliotecaForm,
@@ -111,7 +116,7 @@ class InicioView(TemplateView):
 
 
 # ============================================================================
-# AUTENTICACIÓN (LOGIN / LOGOUT POR ROL)
+# AUTENTICACIÓN (LOGIN / LOGOUT CON SESIONES DE DJANGO)
 # ============================================================================
 
 class BibliotecaLoginView(LoginView):
@@ -119,37 +124,28 @@ class BibliotecaLoginView(LoginView):
     authentication_form = BibliotecaLoginForm
     redirect_authenticated_user = True
 
-    def form_valid(self, form):
+    def form_valid(self, form: BibliotecaLoginForm) -> HttpResponse:
         response = super().form_valid(form)
-        role_label = dict(BibliotecaLoginForm.ROL_CHOICES).get(form.cleaned_data.get('rol'), '')
-        messages.success(self.request, f'Bienvenido, {self.request.user.username} ({role_label.split(" (")[0]}).')
+        role_label = get_user_role_label(self.request.user)
+        messages.success(
+            self.request,
+            f'Bienvenido, {self.request.user.username} ({role_label}).',
+        )
         return response
 
 
 class BibliotecaLogoutView(LogoutView):
-    def dispatch(self, request, *args, **kwargs):
+    def dispatch(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
         if request.user.is_authenticated:
             messages.success(request, 'Has cerrado sesión correctamente.')
         return super().dispatch(request, *args, **kwargs)
 
 
 # ============================================================================
-# MIXINS BASE PARA VISTAS CRUD (CBV) CON CONTROL DE ACCESO POR ROL
+# MIXINS BASE PARA VISTAS CRUD (CBV) CON LOGIN Y PERMISOS DE DJANGO
 # ============================================================================
 
-CATALOG_READONLY_PREFIXES = {
-    'libro',
-    'autor',
-    'genero',
-    'subgenero',
-    'editorial',
-    'idioma',
-    'edicion',
-    'biblioteca',
-}
-
-
-def _format_field_value(obj, field_name):
+def _format_field_value(obj: Any, field_name: str) -> Any:
     value = getattr(obj, field_name, None)
     if field_name == 'contrasenia':
         return '••••••••' if value else '—'
@@ -160,29 +156,58 @@ def _format_field_value(obj, field_name):
     return value
 
 
-class CrudContextMixin:
-    entity_name = ''
-    entity_plural = ''
-    url_prefix = ''
-    list_columns = []
-    search_fields = []
+class BasePermissionMixin(LoginRequiredMixin, PermissionRequiredMixin):
+    """Exige sesión activa (redirige a login) y valida permisos Django (retorna HTTP 403)."""
 
-    def get_list_url_name(self):
+    permission_action: str = ''
+
+    def get_permission_required(self) -> tuple[str, ...]:
+        if self.permission_required:
+            return tuple(super().get_permission_required())
+        model_meta = self.model._meta
+        return (f'{model_meta.app_label}.{self.permission_action}_{model_meta.model_name}',)
+
+    def get_permission_denied_message(self) -> str:
+        perms = ', '.join(self.get_permission_required())
+        return f'Acceso denegado por permisos insuficientes. Se requiere: {perms}.'
+
+    def handle_no_permission(self) -> HttpResponse:
+        if not self.request.user.is_authenticated:
+            return redirect_to_login(
+                self.request.get_full_path(),
+                self.get_login_url(),
+                self.get_redirect_field_name(),
+            )
+        raise PermissionDenied(self.get_permission_denied_message())
+
+
+class CrudContextMixin:
+    entity_name: str = ''
+    entity_plural: str = ''
+    url_prefix: str = ''
+    list_columns: list[tuple[str, str]] = []
+    search_fields: list[str] = []
+
+    def get_list_url_name(self) -> str:
         return f'{self.url_prefix}_list'
 
-    def get_detail_url_name(self):
+    def get_detail_url_name(self) -> str:
         return f'{self.url_prefix}_detail'
 
-    def get_create_url_name(self):
+    def get_create_url_name(self) -> str:
         return f'{self.url_prefix}_create'
 
-    def get_update_url_name(self):
+    def get_update_url_name(self) -> str:
         return f'{self.url_prefix}_update'
 
-    def get_delete_url_name(self):
+    def get_delete_url_name(self) -> str:
         return f'{self.url_prefix}_delete'
 
-    def get_base_crud_context(self):
+    def get_base_crud_context(self) -> dict[str, Any]:
+        model_meta = self.model._meta
+        app_label = model_meta.app_label
+        model_name = model_meta.model_name
+        user = self.request.user
         return {
             'entity_name': self.entity_name,
             'entity_plural': self.entity_plural,
@@ -192,10 +217,14 @@ class CrudContextMixin:
             'create_url_name': self.get_create_url_name(),
             'update_url_name': self.get_update_url_name(),
             'delete_url_name': self.get_delete_url_name(),
+            'can_view': user.has_perm(f'{app_label}.view_{model_name}'),
+            'can_add': user.has_perm(f'{app_label}.add_{model_name}'),
+            'can_change': user.has_perm(f'{app_label}.change_{model_name}'),
+            'can_delete': user.has_perm(f'{app_label}.delete_{model_name}'),
         }
 
-    def extract_detail_fields(self, obj):
-        fields_data = []
+    def extract_detail_fields(self, obj: Any) -> list[dict[str, Any]]:
+        fields_data: list[dict[str, Any]] = []
         for field in obj._meta.fields:
             label = field.verbose_name.capitalize() if field.verbose_name else field.name
             fields_data.append({
@@ -208,19 +237,12 @@ class CrudContextMixin:
         return fields_data
 
 
-class BaseCrudListView(LoginRequiredMixin, CrudContextMixin, ListView):
+class BaseCrudListView(BasePermissionMixin, CrudContextMixin, ListView):
     template_name = 'crud/list.html'
     paginate_by = 25
+    permission_action = 'view'
 
-    def dispatch(self, request, *args, **kwargs):
-        if request.user.is_authenticated:
-            role = get_user_role(request.user)
-            if role == 'lector' and self.url_prefix not in CATALOG_READONLY_PREFIXES:
-                messages.warning(request, 'No tienes permisos para acceder a esa sección interna.')
-                return redirect('inicio')
-        return super().dispatch(request, *args, **kwargs)
-
-    def get_queryset(self):
+    def get_queryset(self) -> QuerySet[Any]:
         qs = super().get_queryset().order_by('pk')
         q = self.request.GET.get('q', '').strip()
         if q and self.search_fields:
@@ -230,7 +252,7 @@ class BaseCrudListView(LoginRequiredMixin, CrudContextMixin, ListView):
             qs = qs.filter(query)
         return qs
 
-    def get_context_data(self, **kwargs):
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         context = super().get_context_data(**kwargs)
         context.update(self.get_base_crud_context())
         context['columns'] = [label for _, label in self.list_columns]
@@ -251,81 +273,67 @@ class BaseCrudListView(LoginRequiredMixin, CrudContextMixin, ListView):
         return context
 
 
-class BaseCrudDetailView(LoginRequiredMixin, CrudContextMixin, DetailView):
+class BaseCrudDetailView(BasePermissionMixin, CrudContextMixin, DetailView):
     template_name = 'crud/detail.html'
+    permission_action = 'view'
 
-    def dispatch(self, request, *args, **kwargs):
-        if request.user.is_authenticated:
-            role = get_user_role(request.user)
-            if role == 'lector' and self.url_prefix not in CATALOG_READONLY_PREFIXES:
-                messages.warning(request, 'No tienes permisos para ver esa sección interna.')
-                return redirect('inicio')
-        return super().dispatch(request, *args, **kwargs)
-
-    def get_context_data(self, **kwargs):
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         context = super().get_context_data(**kwargs)
         context.update(self.get_base_crud_context())
         context['detail_fields'] = self.extract_detail_fields(self.object)
         return context
 
 
-class ManagerRequiredMixin(LoginRequiredMixin):
-    def dispatch(self, request, *args, **kwargs):
-        if request.user.is_authenticated:
-            role = get_user_role(request.user)
-            if role not in ('admin', 'bibliotecario'):
-                messages.error(request, 'Solo el personal autorizado puede crear, editar o eliminar registros.')
-                return redirect('inicio')
-        return super().dispatch(request, *args, **kwargs)
-
-
-class BaseCrudCreateView(ManagerRequiredMixin, CrudContextMixin, CreateView):
+class BaseCrudCreateView(BasePermissionMixin, CrudContextMixin, CreateView):
     template_name = 'crud/form.html'
+    permission_action = 'add'
 
-    def get_success_url(self):
-        return reverse_lazy(self.get_list_url_name())
+    def get_success_url(self) -> str:
+        return str(reverse_lazy(self.get_list_url_name()))
 
-    def form_valid(self, form):
+    def form_valid(self, form: Any) -> HttpResponse:
         response = super().form_valid(form)
         messages.success(self.request, f'{self.entity_name} creado correctamente.')
         return response
 
-    def get_context_data(self, **kwargs):
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         context = super().get_context_data(**kwargs)
         context.update(self.get_base_crud_context())
         context['action'] = 'Crear'
         return context
 
 
-class BaseCrudUpdateView(ManagerRequiredMixin, CrudContextMixin, UpdateView):
+class BaseCrudUpdateView(BasePermissionMixin, CrudContextMixin, UpdateView):
     template_name = 'crud/form.html'
+    permission_action = 'change'
 
-    def get_success_url(self):
-        return reverse_lazy(self.get_list_url_name())
+    def get_success_url(self) -> str:
+        return str(reverse_lazy(self.get_list_url_name()))
 
-    def form_valid(self, form):
+    def form_valid(self, form: Any) -> HttpResponse:
         response = super().form_valid(form)
         messages.success(self.request, f'{self.entity_name} actualizado correctamente.')
         return response
 
-    def get_context_data(self, **kwargs):
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         context = super().get_context_data(**kwargs)
         context.update(self.get_base_crud_context())
         context['action'] = 'Editar'
         return context
 
 
-class BaseCrudDeleteView(ManagerRequiredMixin, CrudContextMixin, DeleteView):
+class BaseCrudDeleteView(BasePermissionMixin, CrudContextMixin, DeleteView):
     template_name = 'crud/confirm_delete.html'
+    permission_action = 'delete'
 
-    def get_success_url(self):
-        return reverse_lazy(self.get_list_url_name())
+    def get_success_url(self) -> str:
+        return str(reverse_lazy(self.get_list_url_name()))
 
-    def form_valid(self, form):
+    def form_valid(self, form: Any) -> HttpResponse:
         messages.success(self.request, f'{self.entity_name} eliminado correctamente.')
         return super().form_valid(form)
 
-    def get_context_data(self, **kwargs):
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         context = super().get_context_data(**kwargs)
         context.update(self.get_base_crud_context())
         context['detail_fields'] = self.extract_detail_fields(self.object)
@@ -625,78 +633,101 @@ class PrestamoDeleteView(PrestamoMixin, BaseCrudDeleteView): pass
 
 
 # ============================================================================
-# API REST - DJANGO REST FRAMEWORK (ModelViewSet)
+# API REST - DJANGO REST FRAMEWORK (ModelViewSet con Sesión y Permisos)
 # ============================================================================
 
-# 4.2 Genera sus ModelViewSet para su modelo de datos completo
-class PaisViewSet(viewsets.ModelViewSet):
+class BaseBibliotecaViewSet(viewsets.ModelViewSet):
+    """ViewSet base protegido por sesión de Django y permisos de modelo estrictos."""
+
+    authentication_classes = [SessionAuthentication]
+    permission_classes = [StrictDjangoModelPermissions]
+
+
+class PaisViewSet(BaseBibliotecaViewSet):
     queryset = Pais.objects.all()
     serializer_class = PaisSerializer
 
-class RegionViewSet(viewsets.ModelViewSet):
+
+class RegionViewSet(BaseBibliotecaViewSet):
     queryset = Region.objects.all()
     serializer_class = RegionSerializer
 
-class ProvinciaViewSet(viewsets.ModelViewSet):
+
+class ProvinciaViewSet(BaseBibliotecaViewSet):
     queryset = Provincia.objects.all()
     serializer_class = ProvinciaSerializer
 
-class ComunaViewSet(viewsets.ModelViewSet):
+
+class ComunaViewSet(BaseBibliotecaViewSet):
     queryset = Comuna.objects.all()
     serializer_class = ComunaSerializer
 
-class DireccionViewSet(viewsets.ModelViewSet):
+
+class DireccionViewSet(BaseBibliotecaViewSet):
     queryset = Direccion.objects.all()
     serializer_class = DireccionSerializer
 
-class BibliotecaViewSet(viewsets.ModelViewSet):
+
+class BibliotecaViewSet(BaseBibliotecaViewSet):
     queryset = Biblioteca.objects.all()
     serializer_class = BibliotecaSerializer
 
-class AutorViewSet(viewsets.ModelViewSet):
+
+class AutorViewSet(BaseBibliotecaViewSet):
     queryset = Autor.objects.all()
     serializer_class = AutorSerializer
 
-class GeneroViewSet(viewsets.ModelViewSet):
+
+class GeneroViewSet(BaseBibliotecaViewSet):
     queryset = Genero.objects.all()
     serializer_class = GeneroSerializer
 
-class SubGeneroViewSet(viewsets.ModelViewSet):
+
+class SubGeneroViewSet(BaseBibliotecaViewSet):
     queryset = SubGenero.objects.all()
     serializer_class = SubGeneroSerializer
 
-class EditorialViewSet(viewsets.ModelViewSet):
+
+class EditorialViewSet(BaseBibliotecaViewSet):
     queryset = Editorial.objects.all()
     serializer_class = EditorialSerializer
 
-class IdiomaViewSet(viewsets.ModelViewSet):
+
+class IdiomaViewSet(BaseBibliotecaViewSet):
     queryset = Idioma.objects.all()
     serializer_class = IdiomaSerializer
 
-class EdicionViewSet(viewsets.ModelViewSet):
+
+class EdicionViewSet(BaseBibliotecaViewSet):
     queryset = Edicion.objects.all()
     serializer_class = EdicionSerializer
 
-class LibroViewSet(viewsets.ModelViewSet):
+
+class LibroViewSet(BaseBibliotecaViewSet):
     queryset = Libro.objects.all()
     serializer_class = LibroSerializer
 
-class EstadoViewSet(viewsets.ModelViewSet):
+
+class EstadoViewSet(BaseBibliotecaViewSet):
     queryset = Estado.objects.all()
     serializer_class = EstadoSerializer
 
-class UbicacionViewSet(viewsets.ModelViewSet):
+
+class UbicacionViewSet(BaseBibliotecaViewSet):
     queryset = Ubicacion.objects.all()
     serializer_class = UbicacionSerializer
 
-class InventarioViewSet(viewsets.ModelViewSet):
+
+class InventarioViewSet(BaseBibliotecaViewSet):
     queryset = Inventario.objects.all()
     serializer_class = InventarioSerializer
 
-class UsuarioViewSet(viewsets.ModelViewSet):
+
+class UsuarioViewSet(BaseBibliotecaViewSet):
     queryset = Usuario.objects.all()
     serializer_class = UsuarioSerializer
 
-class PrestamoViewSet(viewsets.ModelViewSet):
+
+class PrestamoViewSet(BaseBibliotecaViewSet):
     queryset = Prestamo.objects.all()
     serializer_class = PrestamoSerializer

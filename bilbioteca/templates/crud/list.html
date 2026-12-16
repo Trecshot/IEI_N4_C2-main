@@ -26,7 +26,7 @@
             <a href="{% url 'inicio' %}" class="btn btn-outline-secondary">
                 <i class="bi bi-arrow-left me-1"></i>Inicio
             </a>
-            {% if can_manage %}
+            {% if can_add %}
             <a href="{% url create_url_name %}" class="btn btn-primary">
                 <i class="bi bi-plus-lg me-1"></i>Nuevo {{ entity_name }}
             </a>
@@ -92,10 +92,12 @@
                                 <a href="{% url detail_url_name row.obj.pk %}" class="btn btn-action-view btn-sm" title="Ver detalle">
                                     <i class="bi bi-eye"></i> Ver
                                 </a>
-                                {% if can_manage %}
+                                {% if can_change %}
                                 <a href="{% url update_url_name row.obj.pk %}" class="btn btn-action-edit btn-sm" title="Editar">
                                     <i class="bi bi-pencil"></i> Editar
                                 </a>
+                                {% endif %}
+                                {% if can_delete %}
                                 <a href="{% url delete_url_name row.obj.pk %}" class="btn btn-action-delete btn-sm" title="Eliminar">
                                     <i class="bi bi-trash"></i> Eliminar
                                 </a>
@@ -141,9 +143,11 @@
         <div class="text-center py-5 px-3">
             <i class="bi bi-inbox display-4 text-secondary-editorial d-block mb-3"></i>
             <p class="text-secondary-editorial mb-3">No hay registros de {{ entity_plural|lower }} todavía.</p>
+            {% if can_add %}
             <a href="{% url create_url_name %}" class="btn btn-primary">
                 <i class="bi bi-plus-lg me-1"></i>Crear primer {{ entity_name }}
             </a>
+            {% endif %}
         </div>
         {% endif %}
     </div>

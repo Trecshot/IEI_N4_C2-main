@@ -543,20 +543,28 @@
                     </li>
 
                     {% if user.is_authenticated %}
+                        {% if perms.bilbioteca.view_libro %}
                         <li class="nav-item">
                             <a class="nav-link" href="{% url 'libro_list' %}"><i class="bi bi-book me-1"></i>Libros</a>
                         </li>
+                        {% endif %}
+                        {% if perms.bilbioteca.view_autor %}
                         <li class="nav-item">
                             <a class="nav-link" href="{% url 'autor_list' %}"><i class="bi bi-pen me-1"></i>Autores</a>
                         </li>
+                        {% endif %}
 
                         {% if can_manage %}
+                            {% if perms.bilbioteca.view_usuario %}
                             <li class="nav-item">
                                 <a class="nav-link" href="{% url 'usuario_list' %}"><i class="bi bi-people me-1"></i>Usuarios</a>
                             </li>
+                            {% endif %}
+                            {% if perms.bilbioteca.view_prestamo %}
                             <li class="nav-item">
                                 <a class="nav-link" href="{% url 'prestamo_list' %}"><i class="bi bi-arrow-left-right me-1"></i>Préstamos</a>
                             </li>
+                            {% endif %}
 
                             <!-- DROPDOWN CATÁLOGOS -->
                             <li class="nav-item dropdown">
@@ -567,49 +575,62 @@
                                     <div class="row g-3">
                                         <div class="col-md-4">
                                             <h6 class="dropdown-header text-uppercase fw-bold px-2">Biblioteca</h6>
-                                            <a class="dropdown-item rounded" href="{% url 'libro_list' %}">Libros</a>
-                                            <a class="dropdown-item rounded" href="{% url 'autor_list' %}">Autores</a>
-                                            <a class="dropdown-item rounded" href="{% url 'biblioteca_list' %}">Bibliotecas</a>
-                                            <a class="dropdown-item rounded" href="{% url 'usuario_list' %}">Usuarios</a>
-                                            <a class="dropdown-item rounded" href="{% url 'prestamo_list' %}">Préstamos</a>
-                                            <a class="dropdown-item rounded" href="{% url 'inventario_list' %}">Inventario</a>
+                                            {% if perms.bilbioteca.view_libro %}<a class="dropdown-item rounded" href="{% url 'libro_list' %}">Libros</a>{% endif %}
+                                            {% if perms.bilbioteca.view_autor %}<a class="dropdown-item rounded" href="{% url 'autor_list' %}">Autores</a>{% endif %}
+                                            {% if perms.bilbioteca.view_biblioteca %}<a class="dropdown-item rounded" href="{% url 'biblioteca_list' %}">Bibliotecas</a>{% endif %}
+                                            {% if perms.bilbioteca.view_usuario %}<a class="dropdown-item rounded" href="{% url 'usuario_list' %}">Usuarios</a>{% endif %}
+                                            {% if perms.bilbioteca.view_prestamo %}<a class="dropdown-item rounded" href="{% url 'prestamo_list' %}">Préstamos</a>{% endif %}
+                                            {% if perms.bilbioteca.view_inventario %}<a class="dropdown-item rounded" href="{% url 'inventario_list' %}">Inventario</a>{% endif %}
                                         </div>
                                         <div class="col-md-4">
                                             <h6 class="dropdown-header text-uppercase fw-bold px-2">Editorial</h6>
-                                            <a class="dropdown-item rounded" href="{% url 'genero_list' %}">Géneros</a>
-                                            <a class="dropdown-item rounded" href="{% url 'subgenero_list' %}">Subgéneros</a>
-                                            <a class="dropdown-item rounded" href="{% url 'editorial_list' %}">Editoriales</a>
-                                            <a class="dropdown-item rounded" href="{% url 'idioma_list' %}">Idiomas</a>
-                                            <a class="dropdown-item rounded" href="{% url 'edicion_list' %}">Ediciones</a>
-                                            <a class="dropdown-item rounded" href="{% url 'estado_list' %}">Estados</a>
-                                            <a class="dropdown-item rounded" href="{% url 'ubicacion_list' %}">Ubicaciones</a>
+                                            {% if perms.bilbioteca.view_genero %}<a class="dropdown-item rounded" href="{% url 'genero_list' %}">Géneros</a>{% endif %}
+                                            {% if perms.bilbioteca.view_subgenero %}<a class="dropdown-item rounded" href="{% url 'subgenero_list' %}">Subgéneros</a>{% endif %}
+                                            {% if perms.bilbioteca.view_editorial %}<a class="dropdown-item rounded" href="{% url 'editorial_list' %}">Editoriales</a>{% endif %}
+                                            {% if perms.bilbioteca.view_idioma %}<a class="dropdown-item rounded" href="{% url 'idioma_list' %}">Idiomas</a>{% endif %}
+                                            {% if perms.bilbioteca.view_edicion %}<a class="dropdown-item rounded" href="{% url 'edicion_list' %}">Ediciones</a>{% endif %}
+                                            {% if perms.bilbioteca.view_estado %}<a class="dropdown-item rounded" href="{% url 'estado_list' %}">Estados</a>{% endif %}
+                                            {% if perms.bilbioteca.view_ubicacion %}<a class="dropdown-item rounded" href="{% url 'ubicacion_list' %}">Ubicaciones</a>{% endif %}
                                         </div>
                                         <div class="col-md-4">
                                             <h6 class="dropdown-header text-uppercase fw-bold px-2">Geografía</h6>
-                                            <a class="dropdown-item rounded" href="{% url 'pais_list' %}">Países</a>
-                                            <a class="dropdown-item rounded" href="{% url 'region_list' %}">Regiones</a>
-                                            <a class="dropdown-item rounded" href="{% url 'provincia_list' %}">Provincias</a>
-                                            <a class="dropdown-item rounded" href="{% url 'comuna_list' %}">Comunas</a>
-                                            <a class="dropdown-item rounded" href="{% url 'direccion_list' %}">Direcciones</a>
+                                            {% if perms.bilbioteca.view_pais %}<a class="dropdown-item rounded" href="{% url 'pais_list' %}">Países</a>{% endif %}
+                                            {% if perms.bilbioteca.view_region %}<a class="dropdown-item rounded" href="{% url 'region_list' %}">Regiones</a>{% endif %}
+                                            {% if perms.bilbioteca.view_provincia %}<a class="dropdown-item rounded" href="{% url 'provincia_list' %}">Provincias</a>{% endif %}
+                                            {% if perms.bilbioteca.view_comuna %}<a class="dropdown-item rounded" href="{% url 'comuna_list' %}">Comunas</a>{% endif %}
+                                            {% if perms.bilbioteca.view_direccion %}<a class="dropdown-item rounded" href="{% url 'direccion_list' %}">Direcciones</a>{% endif %}
                                         </div>
                                     </div>
                                 </div>
                             </li>
                         {% else %}
+                            {% if perms.bilbioteca.view_genero %}
                             <li class="nav-item">
                                 <a class="nav-link" href="{% url 'genero_list' %}"><i class="bi bi-tags me-1"></i>Géneros</a>
                             </li>
+                            {% endif %}
+                            {% if perms.bilbioteca.view_editorial %}
                             <li class="nav-item">
                                 <a class="nav-link" href="{% url 'editorial_list' %}"><i class="bi bi-buildings me-1"></i>Editoriales</a>
                             </li>
+                            {% endif %}
+                            {% if perms.bilbioteca.view_biblioteca %}
                             <li class="nav-item">
                                 <a class="nav-link" href="{% url 'biblioteca_list' %}"><i class="bi bi-building me-1"></i>Bibliotecas</a>
                             </li>
+                            {% endif %}
                         {% endif %}
                     {% endif %}
                 </ul>
 
                 <div class="d-flex align-items-center gap-2">
+                    <a href="{% url 'schema-swagger-ui' %}" class="btn btn-tech-secondary btn-sm px-3 text-nowrap">
+                        <i class="bi bi-file-earmark-code me-1"></i>Swagger
+                    </a>
+                    <a href="{% url 'schema-redoc' %}" class="btn btn-tech-secondary btn-sm px-3 text-nowrap">
+                        <i class="bi bi-journal-code me-1"></i>ReDoc
+                    </a>
+
                     {% if user.is_authenticated %}
                         {% if can_manage %}
                             <a href="/api/" class="btn btn-tech-secondary btn-sm px-3 text-nowrap">
@@ -633,14 +654,27 @@
                                             <i class="bi bi-shield-lock me-2"></i>Panel Admin
                                         </a>
                                     </li>
-                                {% endif %}
-                                {% if can_manage %}
                                     <li>
-                                        <a class="dropdown-item" href="/api/">
-                                            <i class="bi bi-braces me-2"></i>API REST
+                                        <a class="dropdown-item" href="/admin/auth/group/">
+                                            <i class="bi bi-people-fill me-2"></i>Grupos y Permisos
                                         </a>
                                     </li>
                                 {% endif %}
+                                <li>
+                                    <a class="dropdown-item" href="/api/">
+                                        <i class="bi bi-braces me-2"></i>API REST
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" href="{% url 'schema-swagger-ui' %}">
+                                        <i class="bi bi-file-earmark-code me-2"></i>Swagger UI
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" href="{% url 'schema-redoc' %}">
+                                        <i class="bi bi-journal-code me-2"></i>ReDoc
+                                    </a>
+                                </li>
                                 <li><hr class="dropdown-divider my-1" style="border-color: var(--border-subtle);"></li>
                                 <li>
                                     <form method="post" action="{% url 'logout' %}">

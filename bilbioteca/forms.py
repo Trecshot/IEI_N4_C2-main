@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.hashers import make_password
 
 from .models import (
     Autor,
@@ -24,26 +25,14 @@ from .models import (
 
 
 class BibliotecaLoginForm(AuthenticationForm):
-    ROL_CHOICES = [
-        ('admin', 'Administrador (Acceso total)'),
-        ('bibliotecario', 'Bibliotecario (Gestión de biblioteca)'),
-        ('lector', 'Lector (Consulta de catálogo)'),
-    ]
-
-    rol = forms.ChoiceField(
-        label='¿Con qué rol ingresas?',
-        choices=ROL_CHOICES,
-        initial='admin',
-        widget=forms.Select(attrs={
-            'class': 'form-select',
-        }),
-    )
+    """Formulario de autenticación por sesiones de Django (usuario y contraseña)."""
 
     username = forms.CharField(
         label='Usuario',
         widget=forms.TextInput(attrs={
             'class': 'form-control',
-            'placeholder': 'Ej: admin, bibliotecario o lector',
+            'placeholder': 'Ingresa tu nombre de usuario',
+            'autocomplete': 'username',
             'autofocus': True,
         }),
     )
@@ -53,6 +42,7 @@ class BibliotecaLoginForm(AuthenticationForm):
         widget=forms.PasswordInput(attrs={
             'class': 'form-control',
             'placeholder': 'Ingresa tu contraseña',
+            'autocomplete': 'current-password',
         }),
     )
 
@@ -60,22 +50,6 @@ class BibliotecaLoginForm(AuthenticationForm):
         'invalid_login': 'Usuario o contraseña incorrectos. Verifica tus credenciales.',
         'inactive': 'Esta cuenta está inactiva.',
     }
-
-    def confirm_login_allowed(self, user):
-        super().confirm_login_allowed(user)
-        rol = self.cleaned_data.get('rol')
-        if rol == 'admin' and not (user.is_superuser or user.is_staff):
-            raise forms.ValidationError(
-                'Tu cuenta no tiene permisos de Administrador. Selecciona el rol correspondiente.',
-                code='role_mismatch',
-            )
-        if rol == 'bibliotecario' and not (
-            user.is_superuser or user.is_staff or user.groups.filter(name='Bibliotecario').exists()
-        ):
-            raise forms.ValidationError(
-                'Tu cuenta no pertenece al rol de Bibliotecario. Ingresa como Lector.',
-                code='role_mismatch',
-            )
 
 
 class BaseBibliotecaForm(forms.ModelForm):
@@ -584,10 +558,11 @@ class UsuarioForm(BaseBibliotecaForm):
                 },
             ),
             'contrasenia': forms.PasswordInput(
-                render_value=True,
+                render_value=False,
                 attrs={
                     'class': 'form-control',
-                    'placeholder': 'Ingrese una contraseña',
+                    'placeholder': 'Dejar vacío para conservar la contraseña actual',
+                    'autocomplete': 'new-password',
                     'maxlength': 128,
                 },
             ),
@@ -601,6 +576,18 @@ class UsuarioForm(BaseBibliotecaForm):
                 'class': 'form-check-input',
             }),
         }
+
+    def save(self, commit: bool = True) -> Usuario:
+        usuario: Usuario = super().save(commit=False)
+        raw_password: str | None = self.cleaned_data.get('contrasenia')
+        if raw_password:
+            usuario.contrasenia = make_password(raw_password)
+        elif self.instance.pk:
+            existing = Usuario.objects.filter(pk=self.instance.pk).values_list('contrasenia', flat=True).first()
+            usuario.contrasenia = existing
+        if commit:
+            usuario.save()
+        return usuario
 
 
 class PrestamoForm(BaseBibliotecaForm):

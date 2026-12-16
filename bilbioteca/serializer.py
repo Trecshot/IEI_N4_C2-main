@@ -1,3 +1,6 @@
+from typing import Any
+
+from django.contrib.auth.hashers import identify_hasher, make_password
 from rest_framework import serializers
 
 from .models import Pais
@@ -99,12 +102,35 @@ class InventarioSerializer(serializers.ModelSerializer):
         model = Inventario
         fields = '__all__'
 
+def _hash_if_plaintext(raw_value: str) -> str:
+    """Hashea la contraseña usando el algoritmo configurado por Django si aún está en texto plano."""
+    try:
+        identify_hasher(raw_value)
+        return raw_value
+    except ValueError:
+        return make_password(raw_value)
+
+
 class UsuarioSerializer(serializers.ModelSerializer):
     class Meta:
         model = Usuario
         fields = '__all__'
         # La contraseña se puede escribir pero nunca se devuelve en el JSON
         extra_kwargs = {'contrasenia': {'write_only': True}}
+
+    def create(self, validated_data: dict[str, Any]) -> Usuario:
+        raw_password = validated_data.get('contrasenia')
+        if raw_password:
+            validated_data['contrasenia'] = _hash_if_plaintext(raw_password)
+        return super().create(validated_data)
+
+    def update(self, instance: Usuario, validated_data: dict[str, Any]) -> Usuario:
+        raw_password = validated_data.get('contrasenia')
+        if raw_password:
+            validated_data['contrasenia'] = _hash_if_plaintext(raw_password)
+        elif 'contrasenia' in validated_data and raw_password in (None, ''):
+            validated_data.pop('contrasenia')
+        return super().update(instance, validated_data)
 
 class PrestamoSerializer(serializers.ModelSerializer):
     class Meta:

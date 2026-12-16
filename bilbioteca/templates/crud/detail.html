@@ -24,10 +24,12 @@
             <a href="{% url list_url_name %}" class="btn btn-outline-secondary">
                 <i class="bi bi-arrow-left me-1"></i>Volver al listado
             </a>
-            {% if can_manage %}
+            {% if can_change %}
             <a href="{% url update_url_name object.pk %}" class="btn btn-action-edit">
                 <i class="bi bi-pencil me-1"></i>Editar
             </a>
+            {% endif %}
+            {% if can_delete %}
             <a href="{% url delete_url_name object.pk %}" class="btn btn-action-delete">
                 <i class="bi bi-trash me-1"></i>Eliminar
             </a>

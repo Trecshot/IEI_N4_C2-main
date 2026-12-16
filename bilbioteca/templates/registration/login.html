@@ -15,12 +15,15 @@
                     </div>
                     <h1 class="h3 fw-bold font-serif mb-1" style="color: var(--text-main);">Iniciar Sesión</h1>
                     <p class="text-secondary-editorial small mb-0">
-                        Selecciona tu rol e ingresa tus credenciales para acceder a la Biblioteca Digital.
+                        Ingresa tus credenciales para acceder a la Biblioteca Digital según los permisos de tu cuenta.
                     </p>
                 </div>
 
                 <form method="post" novalidate>
                     {% csrf_token %}
+                    {% if next %}
+                        <input type="hidden" name="next" value="{{ next }}">
+                    {% endif %}
 
                     {% if form.non_field_errors %}
                         <div class="alert alert-danger small" role="alert">
@@ -31,20 +34,8 @@
                     {% endif %}
 
                     <div class="mb-3">
-                        <label for="{{ form.rol.id_for_label }}" class="form-label fw-semibold">
-                            <i class="bi bi-person-badge me-1" style="color: var(--accent-amber);"></i>{{ form.rol.label }}
-                        </label>
-                        {{ form.rol }}
-                        {% if form.rol.errors %}
-                            <div class="small mt-1" style="color: #F87171;">
-                                {% for error in form.rol.errors %}{{ error }}{% endfor %}
-                            </div>
-                        {% endif %}
-                    </div>
-
-                    <div class="mb-3">
                         <label for="{{ form.username.id_for_label }}" class="form-label fw-semibold">
-                            {{ form.username.label }}
+                            <i class="bi bi-person me-1" style="color: var(--accent-amber);"></i>{{ form.username.label }}
                         </label>
                         {{ form.username }}
                         {% if form.username.errors %}
@@ -56,7 +47,7 @@
 
                     <div class="mb-4">
                         <label for="{{ form.password.id_for_label }}" class="form-label fw-semibold">
-                            {{ form.password.label }}
+                            <i class="bi bi-key me-1" style="color: var(--accent-amber);"></i>{{ form.password.label }}
                         </label>
                         {{ form.password }}
                         {% if form.password.errors %}

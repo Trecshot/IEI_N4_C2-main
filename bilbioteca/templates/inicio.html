@@ -116,6 +116,7 @@
             </div>
 
             <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+                {% if perms.bilbioteca.view_libro %}
                 <div class="col">
                     <a href="{% url 'libro_list' %}" class="card h-100 text-decoration-none module-card">
                         <div class="card-body text-center d-flex flex-column align-items-center p-4">
@@ -126,7 +127,9 @@
                         </div>
                     </a>
                 </div>
+                {% endif %}
 
+                {% if perms.bilbioteca.view_autor %}
                 <div class="col">
                     <a href="{% url 'autor_list' %}" class="card h-100 text-decoration-none module-card">
                         <div class="card-body text-center d-flex flex-column align-items-center p-4">
@@ -137,7 +140,9 @@
                         </div>
                     </a>
                 </div>
+                {% endif %}
 
+                {% if perms.bilbioteca.view_biblioteca %}
                 <div class="col">
                     <a href="{% url 'biblioteca_list' %}" class="card h-100 text-decoration-none module-card">
                         <div class="card-body text-center d-flex flex-column align-items-center p-4">
@@ -148,7 +153,9 @@
                         </div>
                     </a>
                 </div>
+                {% endif %}
 
+                {% if perms.bilbioteca.view_genero %}
                 <div class="col">
                     <a href="{% url 'genero_list' %}" class="card h-100 text-decoration-none module-card">
                         <div class="card-body text-center d-flex flex-column align-items-center p-4">
@@ -159,7 +166,9 @@
                         </div>
                     </a>
                 </div>
+                {% endif %}
 
+                {% if perms.bilbioteca.view_subgenero %}
                 <div class="col">
                     <a href="{% url 'subgenero_list' %}" class="card h-100 text-decoration-none module-card">
                         <div class="card-body text-center d-flex flex-column align-items-center p-4">
@@ -170,7 +179,9 @@
                         </div>
                     </a>
                 </div>
+                {% endif %}
 
+                {% if perms.bilbioteca.view_editorial %}
                 <div class="col">
                     <a href="{% url 'editorial_list' %}" class="card h-100 text-decoration-none module-card">
                         <div class="card-body text-center d-flex flex-column align-items-center p-4">
@@ -181,7 +192,9 @@
                         </div>
                     </a>
                 </div>
+                {% endif %}
 
+                {% if perms.bilbioteca.view_idioma %}
                 <div class="col">
                     <a href="{% url 'idioma_list' %}" class="card h-100 text-decoration-none module-card">
                         <div class="card-body text-center d-flex flex-column align-items-center p-4">
@@ -192,7 +205,9 @@
                         </div>
                     </a>
                 </div>
+                {% endif %}
 
+                {% if perms.bilbioteca.view_edicion %}
                 <div class="col">
                     <a href="{% url 'edicion_list' %}" class="card h-100 text-decoration-none module-card">
                         <div class="card-body text-center d-flex flex-column align-items-center p-4">
@@ -203,8 +218,9 @@
                         </div>
                     </a>
                 </div>
+                {% endif %}
 
-                {% if can_manage %}
+                {% if perms.bilbioteca.view_usuario %}
                 <div class="col">
                     <a href="{% url 'usuario_list' %}" class="card h-100 text-decoration-none module-card">
                         <div class="card-body text-center d-flex flex-column align-items-center p-4">
@@ -215,7 +231,9 @@
                         </div>
                     </a>
                 </div>
+                {% endif %}
 
+                {% if perms.bilbioteca.view_prestamo %}
                 <div class="col">
                     <a href="{% url 'prestamo_list' %}" class="card h-100 text-decoration-none module-card">
                         <div class="card-body text-center d-flex flex-column align-items-center p-4">
@@ -226,7 +244,9 @@
                         </div>
                     </a>
                 </div>
+                {% endif %}
 
+                {% if perms.bilbioteca.view_inventario %}
                 <div class="col">
                     <a href="{% url 'inventario_list' %}" class="card h-100 text-decoration-none module-card">
                         <div class="card-body text-center d-flex flex-column align-items-center p-4">
@@ -237,7 +257,9 @@
                         </div>
                     </a>
                 </div>
+                {% endif %}
 
+                {% if perms.bilbioteca.view_estado %}
                 <div class="col">
                     <a href="{% url 'estado_list' %}" class="card h-100 text-decoration-none module-card">
                         <div class="card-body text-center d-flex flex-column align-items-center p-4">
@@ -248,7 +270,9 @@
                         </div>
                     </a>
                 </div>
+                {% endif %}
 
+                {% if perms.bilbioteca.view_ubicacion %}
                 <div class="col">
                     <a href="{% url 'ubicacion_list' %}" class="card h-100 text-decoration-none module-card">
                         <div class="card-body text-center d-flex flex-column align-items-center p-4">
@@ -259,7 +283,9 @@
                         </div>
                     </a>
                 </div>
+                {% endif %}
 
+                {% if perms.bilbioteca.view_pais %}
                 <div class="col">
                     <a href="{% url 'pais_list' %}" class="card h-100 text-decoration-none module-card">
                         <div class="card-body text-center d-flex flex-column align-items-center p-4">
@@ -270,7 +296,9 @@
                         </div>
                     </a>
                 </div>
+                {% endif %}
 
+                {% if perms.bilbioteca.view_region %}
                 <div class="col">
                     <a href="{% url 'region_list' %}" class="card h-100 text-decoration-none module-card">
                         <div class="card-body text-center d-flex flex-column align-items-center p-4">
@@ -281,7 +309,9 @@
                         </div>
                     </a>
                 </div>
+                {% endif %}
 
+                {% if perms.bilbioteca.view_provincia %}
                 <div class="col">
                     <a href="{% url 'provincia_list' %}" class="card h-100 text-decoration-none module-card">
                         <div class="card-body text-center d-flex flex-column align-items-center p-4">
@@ -292,7 +322,9 @@
                         </div>
                     </a>
                 </div>
+                {% endif %}
 
+                {% if perms.bilbioteca.view_comuna %}
                 <div class="col">
                     <a href="{% url 'comuna_list' %}" class="card h-100 text-decoration-none module-card">
                         <div class="card-body text-center d-flex flex-column align-items-center p-4">
@@ -303,7 +335,9 @@
                         </div>
                     </a>
                 </div>
+                {% endif %}
 
+                {% if perms.bilbioteca.view_direccion %}
                 <div class="col">
                     <a href="{% url 'direccion_list' %}" class="card h-100 text-decoration-none module-card">
                         <div class="card-body text-center d-flex flex-column align-items-center p-4">
