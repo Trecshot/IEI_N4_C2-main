@@ -55,5 +55,6 @@ def role_context(request: HttpRequest) -> dict[str, Any]:
         'user_role': role,
         'user_role_label': get_user_role_label(user),
         'can_manage': _has_any_write_permission(user),
+        'can_view_api_docs': role == 'admin',
         'is_admin_role': bool(user and user.is_authenticated and (user.is_superuser or user.is_staff)),
     }

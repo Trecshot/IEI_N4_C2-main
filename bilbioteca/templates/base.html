@@ -624,12 +624,14 @@
                 </ul>
 
                 <div class="d-flex align-items-center gap-2">
-                    <a href="{% url 'schema-swagger-ui' %}" class="btn btn-tech-secondary btn-sm px-3 text-nowrap">
-                        <i class="bi bi-file-earmark-code me-1"></i>Swagger
-                    </a>
-                    <a href="{% url 'schema-redoc' %}" class="btn btn-tech-secondary btn-sm px-3 text-nowrap">
-                        <i class="bi bi-journal-code me-1"></i>ReDoc
-                    </a>
+                    {% if can_view_api_docs %}
+                        <a href="{% url 'schema-swagger-ui' %}" class="btn btn-tech-secondary btn-sm px-3 text-nowrap">
+                            <i class="bi bi-file-earmark-code me-1"></i>Swagger
+                        </a>
+                        <a href="{% url 'schema-redoc' %}" class="btn btn-tech-secondary btn-sm px-3 text-nowrap">
+                            <i class="bi bi-journal-code me-1"></i>ReDoc
+                        </a>
+                    {% endif %}
 
                     {% if user.is_authenticated %}
                         {% if can_manage %}
@@ -660,21 +662,25 @@
                                         </a>
                                     </li>
                                 {% endif %}
-                                <li>
-                                    <a class="dropdown-item" href="/api/">
-                                        <i class="bi bi-braces me-2"></i>API REST
-                                    </a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item" href="{% url 'schema-swagger-ui' %}">
-                                        <i class="bi bi-file-earmark-code me-2"></i>Swagger UI
-                                    </a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item" href="{% url 'schema-redoc' %}">
-                                        <i class="bi bi-journal-code me-2"></i>ReDoc
-                                    </a>
-                                </li>
+                                {% if can_manage %}
+                                    <li>
+                                        <a class="dropdown-item" href="/api/">
+                                            <i class="bi bi-braces me-2"></i>API REST
+                                        </a>
+                                    </li>
+                                {% endif %}
+                                {% if can_view_api_docs %}
+                                    <li>
+                                        <a class="dropdown-item" href="{% url 'schema-swagger-ui' %}">
+                                            <i class="bi bi-file-earmark-code me-2"></i>Swagger UI
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" href="{% url 'schema-redoc' %}">
+                                            <i class="bi bi-journal-code me-2"></i>ReDoc
+                                        </a>
+                                    </li>
+                                {% endif %}
                                 <li><hr class="dropdown-divider my-1" style="border-color: var(--border-subtle);"></li>
                                 <li>
                                     <form method="post" action="{% url 'logout' %}">

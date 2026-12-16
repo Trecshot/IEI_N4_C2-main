@@ -2,7 +2,7 @@
 Permisos de DRF y matriz centralizada de grupos y permisos Django.
 """
 
-from rest_framework.permissions import DjangoModelPermissions
+from rest_framework.permissions import BasePermission, DjangoModelPermissions
 
 ALL_BIBLIOTECA_MODELS: tuple[str, ...] = (
     'pais',
@@ -84,3 +84,17 @@ class StrictDjangoModelPermissions(DjangoModelPermissions):
         'PATCH': ['%(app_label)s.change_%(model_name)s'],
         'DELETE': ['%(app_label)s.delete_%(model_name)s'],
     }
+
+
+class IsBibliotecaAdmin(BasePermission):
+    """Permite acceso solo a superusuarios, staff o miembros del grupo Administrador."""
+
+    def has_permission(self, request, view) -> bool:
+        user = request.user
+        if not user or not user.is_authenticated:
+            return False
+        return bool(
+            user.is_superuser
+            or user.is_staff
+            or user.groups.filter(name='Administrador').exists()
+        )

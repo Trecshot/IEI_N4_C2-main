@@ -164,6 +164,34 @@ class SeguridadYDocumentacionTestCase(TestCase):
         self.assertEqual(api_delete.status_code, 204)
 
     def test_swagger_y_redoc_operativos(self) -> None:
+        # Anónimo, Lector y Bibliotecario reciben 403 en documentación OpenAPI
+        for url in (
+            reverse('schema-swagger-ui'),
+            reverse('schema-redoc'),
+            '/swagger.json',
+            '/swagger.yaml',
+        ):
+            self.assertEqual(self.client.get(url).status_code, 403)
+
+        self.client.force_login(self.lector_user)
+        inicio_lector = self.client.get(reverse('inicio'))
+        self.assertNotContains(inicio_lector, reverse('schema-swagger-ui'))
+        self.assertNotContains(inicio_lector, reverse('schema-redoc'))
+        self.assertEqual(self.client.get(reverse('schema-swagger-ui')).status_code, 403)
+        self.assertEqual(self.client.get(reverse('schema-redoc')).status_code, 403)
+        self.assertEqual(self.client.get('/swagger.json').status_code, 403)
+        self.assertEqual(self.client.get('/swagger.yaml').status_code, 403)
+
+        self.client.force_login(self.bibliotecario_user)
+        self.assertEqual(self.client.get(reverse('schema-swagger-ui')).status_code, 403)
+        self.assertEqual(self.client.get(reverse('schema-redoc')).status_code, 403)
+
+        # Administrador accede correctamente a Swagger, ReDoc y esquemas
+        self.client.force_login(self.admin_user)
+        inicio_admin = self.client.get(reverse('inicio'))
+        self.assertContains(inicio_admin, reverse('schema-swagger-ui'))
+        self.assertContains(inicio_admin, reverse('schema-redoc'))
+
         swagger_ui = self.client.get(reverse('schema-swagger-ui'))
         self.assertEqual(swagger_ui.status_code, 200)
         self.assertContains(swagger_ui, 'swagger-ui')
